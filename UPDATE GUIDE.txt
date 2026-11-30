@@ -1,0 +1,22 @@
+V5.8 update from V5.7
+Replace only the following runtime files. Deploy Apps Script as a new version of existing deployment, retaining URL. Upload Frontend files to matching GitHub paths.
+Apps Script/Maintenance.gs
+Apps Script/WebApp.gs
+Apps Script/Dashboard.gs
+Frontend/manifest.json
+Frontend/service-worker.js
+Frontend/app/worker-ledger.html
+Frontend/app/worker.html
+Frontend/app/index.html
+Frontend/app/advance.html
+Frontend/app/settings.html
+Frontend/app/dashboard.html
+Frontend/app/payroll.html
+Frontend/app/payslip.html
+Frontend/js/config.js
+Frontend/js/dashboard.js
+Frontend/js/app.js
+Frontend/js/worker-ledger.js
+Frontend/js/api.js
+Frontend/css/style.css
+Backup before deployment. Local test: 31 payroll rows, 9 workers; live deployment and browser print not tested.

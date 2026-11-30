@@ -1,0 +1,1590 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #eef5ec;
+  color: #0d1b12;
+  font-family: Arial, "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+
+.app {
+  width: 100%;
+  max-width: 430px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 18px;
+  background: #fbfdf9;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 22px;
+  padding: 20px 10px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #0f4d24, #2e8b43);
+  color: #fff;
+}
+
+.brand {
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.title {
+  margin-top: 6px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.version {
+  margin-top: 8px;
+  opacity: 0.85;
+  font-size: 13px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.back {
+  text-decoration: none;
+  color: #0f4d24;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.page-title {
+  font-size: 25px;
+  font-weight: 900;
+}
+
+.menu {
+  display: grid;
+  gap: 14px;
+}
+
+.menu-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  text-decoration: none;
+  border: 1px solid #c8ddc4;
+  border-radius: 18px;
+  background: #fff;
+  color: #0d1b12;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+}
+
+.icon {
+  font-size: 32px;
+  width: 42px;
+  text-align: center;
+}
+
+.menu-card h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.menu-card p {
+  margin: 0;
+  color: #5d6f5d;
+  font-size: 13px;
+}
+
+.card {
+  padding: 16px;
+  margin-bottom: 16px;
+  border: 1px solid #c8ddc4;
+  border-radius: 18px;
+  background: #fff;
+}
+
+.form label {
+  display: block;
+  margin: 12px 0 6px;
+  font-weight: 800;
+}
+
+input,
+select,
+textarea,
+button {
+  font-family: inherit;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #c8ddc4;
+  border-radius: 14px;
+  background: #fff;
+  font-size: 16px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn {
+  width: 100%;
+  margin-top: 16px;
+  padding: 15px;
+  border: 0;
+  border-radius: 14px;
+  background: #16823a;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.btn.secondary {
+  background: #edf7ee;
+  color: #16823a;
+  border: 1px solid #16823a;
+}
+
+.status {
+  min-height: 24px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+.status:empty {
+  display: none;
+}
+
+.status.ok {
+  background: #e5f7e8;
+  color: #13752e;
+}
+
+.status.err {
+  background: #ffe1e1;
+  color: #b00020;
+}
+
+.list {
+  display: grid;
+  gap: 10px;
+}
+
+.worker-item,
+.record-item {
+  padding: 13px;
+  border: 1px solid #d8e8d4;
+  border-radius: 14px;
+  background: #fbfdf9;
+}
+
+.worker-name {
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.muted {
+  color: #627062;
+  font-size: 13px;
+  margin-top: 4px;
+}
+.date-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.date-row input[name="joinDate"] {
+  flex: 1;
+}
+
+.date-btn {
+  width: 52px;
+  height: 46px;
+  border: 1px solid #159447;
+  border-radius: 10px;
+  background: #eef8ef;
+  font-size: 20px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+
+/* V1.5 compact two-column layout */
+.field-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+  gap: 10px;
+  align-items: end;
+}
+.field-row.month-year-row { grid-template-columns: 1fr 1.25fr; }
+.field-group { min-width: 0; }
+.field-group label { margin-top: 12px; }
+.field-group input,
+.field-group select { min-width: 0; }
+.form > .field-row + label { margin-top: 12px; }
+.summary-box,
+.payroll-summary > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #d8e8d4;
+  border-radius: 14px;
+  background: #fbfdf9;
+}
+.summary-box { margin-top: 14px; }
+.summary-box strong,
+.payroll-summary strong { font-size: 16px; }
+.section-title { margin: 16px 0 8px; font-weight: 900; font-size: 17px; }
+.debt-list { display: grid; gap: 8px; }
+.debt-row {
+  display: grid;
+  grid-template-columns: 1fr 110px;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid #d8e8d4;
+  border-radius: 12px;
+  background: #fbfdf9;
+}
+.debt-row .debt-info { min-width: 0; }
+.debt-row .debt-type { font-weight: 900; }
+.debt-row .debt-balance { margin-top: 3px; font-size: 12px; color: #627062; }
+.debt-row input { padding: 11px; text-align: right; }
+.payroll-summary { display: grid; gap: 8px; margin-top: 14px; }
+.payroll-summary > div:nth-child(2) { border-color: #16823a; }
+.payroll-summary > div:nth-child(2) strong { color: #13752e; font-size: 18px; }
+@media (max-width: 360px) {
+  .field-row { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 8px; }
+  .debt-row { grid-template-columns: 1fr 96px; gap: 8px; }
+  input, select, textarea { padding: 12px; }
+}
+
+/* V1.6 Preview */
+.readonly-field,
+input[readonly] {
+  background: #f1f4f0;
+  color: #39483d;
+}
+
+.money-right {
+  text-align: right;
+}
+
+.field-hint {
+  margin-top: 6px;
+  color: #627062;
+  font-size: 12px;
+}
+
+.deduction-head {
+  display: grid;
+  grid-template-columns: 1fr 110px;
+  gap: 10px;
+  margin-bottom: 6px;
+  padding: 0 12px;
+  color: #627062;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.deduction-head span:last-child {
+  text-align: right;
+}
+
+.debt-remaining {
+  margin-top: 3px;
+  color: #13752e;
+  font-size: 12px;
+}
+
+.debt-deduction-input[readonly] {
+  cursor: not-allowed;
+}
+
+.input-error {
+  border-color: #b00020 !important;
+  background: #fff0f0 !important;
+}
+
+
+/* V1.6 Stable */
+.absence-card {
+  padding: 12px;
+  margin-bottom: 12px;
+  border: 1px solid #d8e8d4;
+  border-radius: 14px;
+  background: #fbfdf9;
+}
+.absence-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.absence-amount {
+  font-size: 17px;
+  font-weight: 900;
+  text-align: right;
+}
+.absence-choice {
+  display: flex;
+  gap: 18px;
+  margin-top: 10px;
+}
+.absence-choice label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-weight: 800;
+}
+.absence-choice input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+}
+
+
+/* V1.6.2 advance ledger */
+.advance-ledger-card { display: grid; gap: 6px; }
+.advance-company { margin-top: 0; }
+.advance-ledger-records { display: grid; gap: 5px; margin-top: 4px; }
+.advance-ledger-line { color: #4f5d50; font-size: 13px; line-height: 1.35; }
+.advance-ledger-total,
+.advance-ledger-remaining { font-weight: 900; font-size: 14px; }
+.advance-ledger-total { margin-top: 4px; }
+.advance-ledger-remaining { margin-top: 5px; color: #13752e; }
+.repayment-records { padding-top: 7px; border-top: 1px dashed #d8e8d4; }
+.repayment-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; }
+.payroll-source { text-align: right; white-space: nowrap; color: #627062; font-size: 12px; }
+@media (max-width: 390px) {
+  .repayment-line { grid-template-columns: minmax(0, 1fr) minmax(100px, auto); }
+  .payroll-source { white-space: normal; }
+}
+
+/* V1.6.3 Payroll 绱у噾鍒楄〃 */
+.payroll-record-item .worker-name,
+.payroll-record-item .muted {
+  margin: 0;
+}
+
+.payroll-record-item .muted + .muted {
+  margin-top: 3px;
+}
+
+.payroll-record-summary {
+  line-height: 1.45;
+}
+
+/* V1.7 Payroll 瀹炲彂鐙珛涓?琛? */
+.payroll-net-line { margin-top: 3px; font-weight: 700; color: #111; }
+/* 津贴：空白时与扣款输入一致，从左侧开始输入。 */
+.allowance-input-box {
+  position: relative;
+}
+
+.allowance-input-box::after {
+  content: "0.00";
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #8a948b;
+  pointer-events: none;
+  font-size: 16px;
+}
+
+.allowance-input-box:has(input:not(:placeholder-shown))::after {
+  display: none;
+}
+
+.allowance-input-box input {
+  position: relative;
+  z-index: 1;
+ text-align: right;
+  background: transparent;
+}
+
+
+/* V1.73 Payroll 欠款余额与本月实发工资总数。 */
+.payroll-debt-balance-line {
+  margin-top: 3px;
+  color: #c00000;
+  font-weight: 900;
+  font-size: 16px;
+}
+
+.payroll-total-card {
+  margin-top: 12px;
+  padding: 16px;
+  border: 2px solid #16823a;
+  border-radius: 14px;
+  background: #f4fff5;
+  text-align: center;
+}
+
+.payroll-total-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #16823a;
+}
+
+.payroll-total-amount {
+  margin-top: 6px;
+  font-size: 24px;
+  font-weight: 900;
+  color: #16823a;
+}
+
+
+
+/* V1.75 棣栭〉鍙? Logo */
+.brand-header {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) 70px;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: #fff;
+  color: #0d1b12;
+  border: 1px solid #c8ddc4;
+}
+.header-logo { width: 100%; height: 76px; object-fit: contain; }
+.header-logo-right { height: 64px; }
+.header-brand-text { text-align: center; min-width: 0; }
+.brand-teal { color: #087f80; font-size: 23px; }
+.brand-red { color: #c00000; font-size: 20px; }
+.brand-header .version { color: #627062; font-weight: 800; }
+@media (max-width: 380px) {
+  .brand-header { grid-template-columns: 62px minmax(0,1fr) 54px; gap: 7px; }
+  .header-logo { height: 62px; }
+  .header-logo-right { height: 50px; }
+  .brand-teal { font-size: 19px; }
+  .brand-red { font-size: 17px; }
+}
+
+/* V1.75 Payroll / Payslip */
+.payslip-link {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 8px 14px;
+  border: 1px solid #16823a;
+  border-radius: 10px;
+  color: #16823a;
+  background: #edf7ee;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 900;
+}
+.payslip-app { max-width: 820px; }
+.payslip-paper { background: #fff; color: #111; }
+.payslip-two-copy { padding: 14px; border: 1px solid #c8ddc4; border-radius: 16px; }
+.payslip-copy { padding: 12px 14px; background: #fff; }
+.payslip-copy-label { text-align:right; font-size:11px; font-weight:900; color:#555; }
+.payslip-header { text-align: center; padding-bottom: 7px; border-bottom: 2px solid #111; }
+.payslip-company { font-size:20px; font-weight:900; text-transform:uppercase; }
+.payslip-title { margin-top:4px; font-size:24px; font-weight:900; letter-spacing:.5px; }
+.payslip-month { margin-top:4px; font-size:16px; font-weight:900; color:#000; }
+.payslip-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 16px; margin-top: 8px; }
+.payslip-info-grid > div { display: grid; gap: 1px; }
+.payslip-info-grid span { color:#444; font-size:11px; }
+.payslip-info-grid strong { font-size:13px; }
+.payslip-section-title { margin-top:8px; padding:5px 7px; background:#eef5ec; font-size:13px; font-weight:900; }
+.payslip-lines { display: grid; }
+.payslip-lines > div { display:flex; justify-content:space-between; gap:12px; padding:5px 7px; border-bottom:1px solid #ddd; font-size:12px; }
+.payslip-total-line { font-weight: 900; border-top: 1.5px solid #111; }
+.payslip-result-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 7px; }
+.payslip-net-box, .payslip-debt-box { display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-radius:7px; font-size:12px; font-weight:900; }
+.payslip-net-box { border:1.5px solid #16823a; }
+.payslip-net-box strong { color:#13752e; font-size:18px; }
+.payslip-debt-box { border:1.5px solid #c00000; color:#c00000; }
+.payslip-debt-box strong { font-size:18px; }
+.payslip-signatures { display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-top:20px; text-align:center; font-size:11px; }
+.signature-line { border-top: 1px solid #111; margin-bottom: 4px; }
+.payslip-acknowledgement { margin:8px 14px 0; font-size:11px; line-height:1.35; font-weight:700; }
+.payslip-cut-line { display: flex; align-items: center; gap: 8px; margin: 2px 0; color: #666; font-size: 9px; font-weight: 800; }
+.payslip-cut-line::before, .payslip-cut-line::after { content:""; flex:1; border-top: 1px dashed #777; }
+@media (max-width: 560px) {
+  .payslip-two-copy { padding: 5px; }
+  .payslip-copy { padding: 10px 8px; }
+  .payslip-info-grid { grid-template-columns: 1fr 1fr; gap: 4px 8px; }
+  .payslip-result-row { grid-template-columns: 1fr; }
+}
+@media print {
+  body { background: #fff; }
+  .app, .payslip-app { max-width: none; min-height: auto; padding: 0; background: #fff; }
+  .no-print { display: none !important; }
+  .payslip-paper { display: block !important; border: 0; border-radius: 0; padding: 0; }
+  .payslip-copy { height: 129mm; padding: 3mm 5mm; overflow: hidden; page-break-inside: avoid; }
+  .payslip-cut-line { height: 7mm; margin: 0; }
+  .payslip-copy-label { font-size:11px; }
+  .payslip-acknowledgement {
+    font-size:10px;
+    line-height:1.25;
+  }
+  .payslip-company { font-size:18px; }
+  .payslip-title { font-size:22px; }
+  .payslip-month { font-size:16px; color:#000 !important; font-weight:900 !important; }
+  .payslip-info-grid span { font-size:10.5px; }
+  .payslip-info-grid strong { font-size:13px; }
+  .payslip-section-title { font-size:13px; }
+  .payslip-lines > div { font-size:12px; padding:4px 6px; }
+  .payslip-net-box, .payslip-debt-box { font-size:12px; }
+  .payslip-net-box strong, .payslip-debt-box strong { font-size:18px; }
+  .payslip-signatures { margin-top:15px; font-size:11px; }
+  @page { size: A4 portrait; margin: 8mm; }
+}
+
+
+/* V1.76 Payroll + Payslip integrated title */
+.payroll-combined-title {
+  font-size: 20px;
+  line-height: 1.25;
+}
+@media (max-width: 390px) {
+  .payroll-combined-title { font-size: 18px; }
+}
+
+
+/* V1.77 Dashboard */
+.dashboard-period-card {
+  margin-bottom: 12px;
+}
+
+.dashboard-grid {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.dashboard-loading {
+  padding: 24px;
+  border: 1px solid #c8ddc4;
+  border-radius: 16px;
+  background: #fff;
+  text-align: center;
+  color: #627062;
+  font-weight: 700;
+}
+
+.dashboard-error {
+  color: #b00020;
+}
+
+.dashboard-card {
+  padding: 15px;
+  border: 1px solid #c8ddc4;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.035);
+}
+
+.dashboard-highlight {
+  border: 2px solid #16823a;
+  background: #f3fbf4;
+  text-align: center;
+}
+
+.dashboard-card-label {
+  color: #4f6052;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.dashboard-big-money {
+  margin-top: 7px;
+  color: #13752e;
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.dashboard-big-number {
+  margin-top: 5px;
+  font-size: 27px;
+  font-weight: 900;
+  text-align: center;
+}
+
+.dashboard-stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.dashboard-mini-card {
+  padding: 12px 8px;
+  text-align: center;
+}
+
+.dashboard-paid {
+  color: #13752e;
+}
+
+.dashboard-unpaid {
+  color: #c00000;
+}
+
+.dashboard-company-card {
+  display: grid;
+  gap: 8px;
+}
+
+.dashboard-company-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 7px;
+  border-top: 1px solid #edf1eb;
+}
+
+.dashboard-company-row strong {
+  text-align: right;
+}
+
+.dashboard-debt-row strong,
+.dashboard-debt-money {
+  color: #c00000;
+}
+
+.dashboard-debt-card {
+  text-align: center;
+  border-color: #efb6b6;
+  background: #fff8f8;
+}
+
+.dashboard-card-note {
+  margin-top: 6px;
+  color: #7c6767;
+  font-size: 12px;
+}
+
+.dashboard-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.dashboard-progress {
+  height: 14px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e6eee4;
+}
+
+.dashboard-progress-bar {
+  height: 100%;
+  border-radius: inherit;
+  background: #16823a;
+  transition: width 0.25s ease;
+}
+
+.dashboard-absence-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.dashboard-absence-grid > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px;
+  border: 1px solid #d8e8d4;
+  border-radius: 12px;
+  background: #fbfdf9;
+}
+
+.dashboard-section-title {
+  margin-top: 0;
+}
+
+.dashboard-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.dashboard-action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #c8ddc4;
+  border-radius: 12px;
+  background: #fbfdf9;
+  color: #0d1b12;
+  text-decoration: none;
+  font-weight: 800;
+}
+
+@media (max-width: 360px) {
+  .dashboard-big-money {
+    font-size: 24px;
+  }
+
+  .dashboard-big-number {
+    font-size: 24px;
+  }
+
+  .dashboard-card-label {
+    font-size: 12px;
+  }
+}
+
+/* Unified remark / deduction-note typography */
+.debt-note {
+  margin-top: 3px;
+  font-family: inherit;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  color: #627062;
+  line-height: 1.35;
+}
+
+.payslip-deduction-note {
+  display: block;
+  margin-top: 2px;
+  font-family: inherit;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 600;
+  color: #555;
+  line-height: 1.3;
+}
+
+
+/* V1.82 Dashboard maintenance */
+.maintenance-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.maintenance-btn {
+  margin-top: 0;
+}
+
+.btn.danger {
+  background: #fff0f0;
+  color: #b00020;
+  border: 1px solid #b00020;
+}
+
+.maintenance-hint {
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+
+#maintenanceStatus {
+  margin-top: 10px;
+  margin-bottom: 0;
+}
+
+
+/* V1.83.1 Payroll deduction note editors */
+.debt-row-with-notes {
+  grid-template-columns: minmax(0, 1fr) 110px;
+}
+
+.debt-note-editor {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 5px;
+  padding-top: 8px;
+  border-top: 1px dashed #d8e8d4;
+}
+
+.debt-note-editor label {
+  margin: 2px 0 0;
+  color: #39483d;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.debt-note-input {
+  width: 100%;
+  padding: 10px 11px;
+  font-family: inherit;
+  font-size: 14px;
+  text-align: left;
+}
+
+.debt-note-input[readonly] {
+  background: #f1f4f0;
+  color: #879087;
+}
+
+
+/* V1.85 Mobile worker selector and aging-friendly debt display */
+select[name="existingWorkerNo"] {
+  min-height: 50px;
+  font-weight: 800;
+  color: #0d1b12;
+}
+
+.debt-row.has-debt {
+  border-color: #d98f98;
+  background: #fff8f8;
+}
+
+.debt-row.has-debt .debt-type,
+.debt-row.has-debt .debt-balance {
+  color: #b00020;
+  font-weight: 900;
+}
+
+.debt-deduction-input.debt-input-alert {
+  color: #b00020;
+  font-weight: 900;
+  border-color: #c85160;
+  background: #fff7f7;
+}
+
+.debt-deduction-input.debt-input-alert::placeholder {
+  color: #b00020;
+  opacity: 1;
+  font-weight: 900;
+}
+
+.debt-remaining.debt-alert {
+  color: #b00020;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+#remainingDebtText.debt-alert,
+.payroll-summary .debt-alert {
+  color: #b00020 !important;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.dashboard-debt-row strong,
+.dashboard-debt-money,
+.dashboard-debt-card .dashboard-big-money {
+  color: #b00020;
+  font-weight: 900;
+}
+
+@media (max-width: 390px) {
+  .debt-row.has-debt .debt-type {
+    font-size: 17px;
+  }
+
+  .debt-row.has-debt .debt-balance,
+  .debt-remaining.debt-alert {
+    font-size: 14px;
+  }
+
+  .debt-deduction-input.debt-input-alert {
+    font-size: 18px;
+  }
+}
+
+
+/* V1.86 欠款管理：缺席记录显示，但不计入欠款。 */
+.advance-ledger-section-title {
+  margin-top: 12px;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 900;
+  color: #153c20;
+}
+
+.absence-records {
+  background: #fffaf1;
+  border: 1px solid #e3c98e;
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+
+.absence-ledger-line {
+  color: #7a4b00;
+  font-weight: 800;
+}
+
+
+.absence-delete-btn {
+  flex: 0 0 auto;
+  padding: 6px 11px;
+  border: 1px solid #b00020;
+  border-radius: 9px;
+  background: #fff0f0;
+  color: #b00020;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.absence-delete-btn:active {
+  transform: scale(0.97);
+}
+
+.absence-delete-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.advance-ledger-note {
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #4c584e;
+}
+
+.advance-ledger-hint {
+  margin-top: 6px;
+  color: #6d756f;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+
+/* V2.3 Payroll edit / delete actions */
+.payroll-record-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+.payroll-record-actions .payslip-link { margin-top: 0; }
+.payroll-action-btn {
+  appearance: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.payroll-edit-btn { border: 1px solid #8a6d00; color: #7a5d00; background: #fffbea; }
+.payroll-delete-btn { border: 1px solid #c00000; color: #c00000; background: #fff3f3; }
+
+
+/* V2.3 debt detail and compact A4 payslip */
+.debt-record-details { grid-column: 1 / -1; margin-top: 8px; padding: 8px 10px; border-top: 1px dashed #d7c8c8; background: #fff; border-radius: 8px; }
+.debt-record-line { display:flex; justify-content:space-between; gap:12px; padding:2px 0; font-size:12px; }
+.debt-record-line strong { white-space:nowrap; }
+.debt-record-month-gap { height:8px; }
+.debt-record-total { margin-top:6px; padding-top:6px; border-top:1px solid #ddd; font-weight:900; }
+.payslip-title-row { display:flex; justify-content:center; align-items:baseline; gap:18px; margin-top:2px; }
+.payslip-title-row .payslip-title, .payslip-title-row .payslip-month { margin-top:0; }
+.payslip-debt-history { margin-top:5px; border:1px solid #ddd; border-radius:5px; padding:4px 6px; }
+.payslip-debt-history-title { font-size:10.5px; font-weight:900; margin-bottom:2px; }
+.payslip-debt-history > div:not(.payslip-debt-history-title) { display:flex; justify-content:space-between; gap:10px; font-size:9.5px; line-height:1.25; padding:1px 0; }
+.payslip-debt-history-total { margin-top:2px; padding-top:2px !important; border-top:1px solid #aaa; font-weight:900; }
+.payslip-net-box strong, .payslip-debt-box strong { font-size:15px; }
+@media print {
+  .payslip-copy { height:129mm; padding:2.2mm 4mm; overflow:hidden; }
+  .payslip-copy-label { font-size:8.5px; line-height:1.1; }
+  .payslip-header { padding-bottom:3px; }
+  .payslip-company { font-size:13px; line-height:1.1; }
+  .payslip-title-row { gap:12px; margin-top:1px; }
+  .payslip-title { font-size:15px; line-height:1.1; }
+  .payslip-month { font-size:11px; line-height:1.1; }
+  .payslip-info-grid { margin-top:4px; gap:2px 10px; }
+  .payslip-info-grid span { font-size:7.5px; line-height:1.05; }
+  .payslip-info-grid strong { font-size:9px; line-height:1.1; }
+  .payslip-section-title { margin-top:4px; padding:2px 4px; font-size:9px; }
+  .payslip-lines > div { font-size:8.5px; padding:2px 4px; line-height:1.15; }
+  .payslip-deduction-note { font-size:7.5px; line-height:1.1; margin-top:1px; }
+  .payslip-debt-history { margin-top:3px; padding:2px 4px; }
+  .payslip-debt-history-title { font-size:8px; }
+  .payslip-debt-history > div:not(.payslip-debt-history-title) { font-size:7.4px; line-height:1.1; padding:0; }
+  .payslip-result-row { margin-top:3px; gap:4px; }
+  .payslip-net-box, .payslip-debt-box { padding:4px 6px; font-size:8px; border-radius:4px; }
+  .payslip-net-box strong, .payslip-debt-box strong { font-size:11px; }
+}
+
+
+/* V2.3 verified: payroll逐笔选择扣款 */
+.debt-record-select-line {
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+}
+.debt-record-text {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.debt-record-text span {
+  font-weight: 800;
+}
+.debt-record-text small {
+  font-size: 11px;
+  color: #666;
+  overflow-wrap: anywhere;
+}
+.debt-record-deduction-input {
+  width: 112px;
+  min-width: 112px;
+  padding: 9px 8px;
+  border: 1px solid #d89aa0;
+  border-radius: 10px;
+  font-weight: 900;
+}
+.debt-type-deduction-summary {
+  text-align: right;
+  margin-top: 6px;
+  font-size: 13px;
+}
+.debt-type-deduction-summary strong {
+  color: #b00020;
+}
+@media (max-width: 520px) {
+  .debt-record-select-line {
+    display: grid;
+    grid-template-columns: 1fr 104px;
+  }
+  .debt-record-deduction-input {
+    width: 104px;
+    min-width: 104px;
+  }
+}
+
+/* A4 两联：每联内容完整显示，不裁切 */
+@media print {
+  .payslip-copy {
+    height: 132mm;
+    max-height: 132mm;
+    overflow: visible;
+    padding: 2mm 4mm;
+  }
+  .payslip-cut-line {
+    height: 5mm;
+  }
+  .payslip-header {
+    padding-bottom: 2px;
+  }
+  .payslip-title-row {
+    gap: 10px;
+  }
+  .payslip-section-title {
+    margin-top: 3px;
+  }
+  .payslip-lines > div {
+    padding: 1.5px 4px;
+    line-height: 1.08;
+  }
+  .payslip-result-row {
+    margin-top: 2px;
+  }
+  .payslip-net-box strong,
+  .payslip-debt-box strong {
+    font-size: 10px;
+  }
+}
+
+
+/* V2.3 A4 两联放大及减少无效空白 */
+@media print {
+  .payslip-copy {
+    height: 132mm;
+    max-height: 132mm;
+    padding: 3mm 5mm;
+    overflow: hidden;
+  }
+  .payslip-company { font-size: 15px; }
+  .payslip-title { font-size: 17px; }
+  .payslip-month { font-size: 12px; }
+  .payslip-info-grid { margin-top: 6px; gap: 3px 12px; }
+  .payslip-info-grid span { font-size: 8.5px; }
+  .payslip-info-grid strong { font-size: 10px; }
+  .payslip-section-title { margin-top: 5px; font-size: 10px; padding: 2.5px 5px; }
+  .payslip-lines > div { font-size: 9.5px; line-height: 1.18; padding: 2.5px 5px; }
+  .payslip-deduction-note { font-size: 8.5px; line-height: 1.18; margin-top: 1px; }
+  .payslip-result-row { margin-top: 5px; }
+  .payslip-net-box, .payslip-debt-box { padding: 5px 7px; font-size: 9px; }
+  .payslip-net-box strong, .payslip-debt-box strong { font-size: 12px; }
+  .payslip-cut-line { height: 4mm; }
+}
+
+
+/* V2.3 Payroll summary order and clearer A4 payslip */
+.payroll-total-deduction-line,
+.payroll-debt-balance-line,
+.payroll-net-line {
+  margin-top: 5px;
+  font-weight: 900;
+}
+.payroll-total-deduction-line,
+.payroll-debt-balance-line {
+  color: #b00020;
+  font-size: 18px;
+}
+.payroll-net-line {
+  color: #111;
+  font-size: 18px;
+}
+.payroll-record-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+.payroll-record-actions .payroll-action-btn,
+.payroll-record-actions .payslip-link {
+  width: 100%;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+@media print {
+  @page { size: A4 portrait; margin: 5mm; }
+  .payslip-paper { width: 200mm; min-height: 287mm; }
+  .payslip-copy {
+    height: 139mm;
+    max-height: 139mm;
+    padding: 2.5mm 4mm;
+    overflow: hidden;
+  }
+  .payslip-cut-line { height: 3mm; }
+  .payslip-copy-label { font-size: 9px; }
+  .payslip-company { font-size: 16px; }
+  .payslip-title { font-size: 18px; }
+  .payslip-month { font-size: 13px; }
+  .payslip-info-grid { margin-top: 5px; gap: 3px 14px; }
+  .payslip-info-grid span { font-size: 9px; }
+  .payslip-info-grid strong { font-size: 11px; }
+  .payslip-section-title {
+    margin-top: 5px;
+    padding: 3px 5px;
+    font-size: 12px;
+    line-height: 1.15;
+  }
+  .payslip-lines > div {
+    padding: 2.5px 5px;
+    font-size: 10.5px;
+    line-height: 1.2;
+  }
+  .payslip-deduction-note {
+    margin-top: 1px;
+    font-size: 9.5px;
+    line-height: 1.2;
+  }
+  .payslip-result-row { margin-top: 5px; gap: 5px; }
+  .payslip-net-box, .payslip-debt-box {
+    padding: 5px 7px;
+    font-size: 10px;
+  }
+  .payslip-net-box strong, .payslip-debt-box strong { font-size: 13px; }
+}
+
+
+/* V2.3 Payroll clarity and faster-reading A4 payslip */
+.payroll-total-deduction-line,
+.payroll-debt-balance-line,
+.payroll-net-line {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-top: 5px;
+  font-size: 18px;
+  font-weight: 900;
+  color: #111;
+}
+.payroll-total-deduction-line strong,
+.payroll-debt-balance-line strong {
+  color: #c00000;
+  font-size: 18px;
+  font-weight: 900;
+}
+.payroll-net-line strong {
+  color: #111;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+@media print {
+  @page { size: A4 portrait; margin: 5mm; }
+  .payslip-paper { width: 200mm; min-height: 287mm; }
+  .payslip-copy {
+    height: 140mm;
+    max-height: 140mm;
+    padding: 4.5mm 4mm 2.5mm;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  .payslip-copy-content { margin-top: 1.5mm; }
+  .payslip-cut-line { height: 2mm; margin: 0; }
+  .payslip-copy-label { font-size: 9.5px; }
+  .payslip-company { font-size: 17px; }
+  .payslip-title { font-size: 19px; }
+  .payslip-month { font-size: 13.5px; }
+  .payslip-header { padding-bottom: 4px; }
+  .payslip-info-grid { margin-top: 6px; gap: 3px 14px; }
+  .payslip-info-grid span { font-size: 9.5px; }
+  .payslip-info-grid strong { font-size: 11.5px; }
+  .payslip-section-title {
+    margin-top: 6px;
+    padding: 3.5px 5px;
+    font-size: 13px;
+    line-height: 1.15;
+  }
+  .payslip-lines > div {
+    padding: 3px 5px;
+    font-size: 11px;
+    line-height: 1.22;
+  }
+  .payslip-deduction-note {
+    margin-top: 1px;
+    font-size: 10px;
+    line-height: 1.2;
+  }
+  .payslip-result-row { margin-top: 6px; gap: 7px; }
+  .payslip-net-box,
+  .payslip-debt-box { padding: 6px 8px; font-size: 10.5px; }
+  .payslip-net-box strong,
+  .payslip-debt-box strong { font-size: 14px; }
+}
+
+
+/* V2.3：本月扣除与累计欠款使用相同视觉层级 */
+.debt-type-deduction-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 4px;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px dashed #ddd;
+  text-align: left;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1.25;
+}
+.debt-type-deduction-summary span {
+  color: #111;
+}
+.debt-type-deduction-summary strong {
+  color: #c00000;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+/* V2.3：A4 两联尽量利用页面空间，减少上下联之间的空白 */
+@media print {
+  @page { size: A4 portrait; margin: 4mm; }
+  .payslip-paper {
+    width: 202mm;
+    min-height: 289mm;
+  }
+  .payslip-copy {
+    height: 142mm;
+    max-height: 142mm;
+    padding: 3mm 4mm 1.5mm;
+  }
+  .payslip-copy-content {
+    margin-top: 0.5mm;
+  }
+  .payslip-cut-line {
+    height: 1mm;
+    margin: 0;
+  }
+}
+
+
+/* V2.3：扣款备注与扣款日期/项目使用相同字号 */
+.payslip-deduction-note {
+  display: block;
+  margin-top: 1px;
+  font-family: inherit;
+  font-size: inherit;
+  font-style: normal;
+  font-weight: 600;
+  color: #333;
+  line-height: inherit;
+}
+
+@media print {
+  .payslip-deduction-note {
+    font-size: inherit !important;
+    line-height: inherit !important;
+    margin-top: 1px !important;
+  }
+}
+
+
+/* V2.3：手机 Payroll 只读模式 */
+.payroll-mobile-notice {
+  margin-bottom: 10px;
+  font-weight: 800;
+}
+
+.payroll-mobile-readonly {
+  opacity: 0.96;
+}
+
+.payroll-mobile-readonly input:disabled,
+.payroll-mobile-readonly select:disabled,
+.payroll-mobile-readonly textarea:disabled {
+  color: #333;
+  background: #f3f5f2;
+  -webkit-text-fill-color: #333;
+  opacity: 1;
+}
+
+.payroll-edit-btn:disabled,
+.payroll-delete-btn:disabled {
+  display: none;
+}
+
+.payslip-mobile-notice {
+  margin-bottom: 10px;
+  font-weight: 800;
+}
+
+/* 手机即使从浏览器菜单启动打印，也不输出工资单内容。 */
+@media print {
+  html.payslip-mobile-view-only body * {
+    display: none !important;
+  }
+
+  html.payslip-mobile-view-only body::before {
+    content: "手机不能打印工资单，请到电脑处理。";
+    display: block !important;
+    padding: 24px;
+    font-size: 18px;
+    font-weight: 800;
+  }
+}
+
+
+/* V3.3 Advance absence Payroll status */
+.absence-payroll-status {
+  display: inline-block;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.absence-status-deducted { color: #b42318; }
+.absence-status-waived { color: #087443; }
+.absence-status-pending { color: #9a6700; }
+
+
+/* V3.3 欠款历史与目前未清欠款 */
+.advance-action-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+.advance-action-row .btn { margin-top: 0; }
+.advance-current-title { font-size: 18px; font-weight: 900; margin-bottom: 10px; }
+.advance-history-panel { scroll-margin-top: 12px; }
+.advance-history-header { margin-bottom: 12px; }
+.advance-history-lines { display: grid; gap: 6px; margin-top: 10px; }
+.advance-history-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+  padding: 8px 0;
+  border-bottom: 1px dashed #d8e8d4;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.advance-history-line strong { white-space: nowrap; }
+.advance-history-line.is-borrow strong { color: #087f80; }
+.advance-history-line.is-repayment strong { color: #b00020; }
+.advance-history-section-title {
+  margin-top: 12px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 900;
+}
+.advance-history-section-title.is-borrow { color: #087f80; background: #eefafa; }
+.advance-history-section-title.is-repayment { color: #b00020; background: #fff2f2; }
+.advance-history-summary {
+  display: grid;
+  gap: 5px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid #d8e8d4;
+  border-radius: 12px;
+  background: #fbfdf9;
+  font-size: 14px;
+  font-weight: 800;
+}
+.advance-history-summary div:last-child { color: #b00020; font-size: 15px; }
+.advance-open-debt-line { padding: 7px 0; }
+@media (max-width: 390px) {
+  .advance-action-row { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .advance-action-row .btn { padding: 13px 8px; font-size: 15px; }
+}
+
+
+/* V3.3：恢复 V2.9 醒目的欠款项目摘要；保留逐笔扣款错误提示 */
+.debt-record-deduction-input:invalid,
+.debt-record-deduction-input.input-error {
+  border-color: #c40019 !important;
+  background: #fff1f2 !important;
+}
+
+
+/* V3.3 Advance：一笔欠款对应自己的还款流水 */
+.advance-debt-lifecycle,
+.advance-history-linked-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+}
+.advance-linked-borrow strong {
+  color: #008c95;
+}
+.advance-linked-repayment strong {
+  color: #c40018;
+}
+.advance-linked-balance,
+.advance-debt-month-balance {
+  font-weight: 700;
+  color: #176b35;
+}
+.advance-debt-month-balance {
+  margin-top: 5px;
+  font-size: 0.9em;
+}
+.advance-history-linked-line {
+  padding: 9px 0;
+  border-bottom: 1px dashed rgba(0,0,0,.12);
+}
+
+
+/* V3.3 Advance：每位工人只在卡片底部汇总已清 / 当前未清 */
+.advance-ledger-cleared {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(0,0,0,.12);
+  font-weight: 800;
+  color: #176b35;
+}
+
+
+/* V5.6 Monthly Payroll three-total summary */
+.payroll-month-summary-row,
+.dashboard-payroll-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid #cfe4d2;
+  font-weight: 900;
+}
+.payroll-month-summary-row strong,
+.dashboard-payroll-summary-row strong {
+  white-space: nowrap;
+}
+.payroll-month-deduction-row,
+.dashboard-payroll-deduction-row {
+  color: #c00000;
+}
+.payroll-month-net-row,
+.dashboard-payroll-net-row {
+  color: #16823a;
+  font-size: 18px;
+}
+.dashboard-payroll-summary-card .dashboard-big-money {
+  margin-bottom: 2px;
+}
+
+
+/* V5.6: pending absence row is stable on both desktop and mobile narrow cards. */
+.absence-ledger-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+}
+
+.absence-ledger-line > span {
+  display: block;
+  min-width: 0;
+  overflow-wrap: normal;
+  word-break: normal;
+  line-height: 1.45;
+}
+
+.absence-ledger-line .absence-delete-btn {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px 12px;
+}
+
+
+/* V5.6 Dashboard Excel export */
+.dashboard-export-btn {
+  width: 100%;
+  margin-top: 12px;
+}
+
+/* V5.6 Payment Date: desktop editable beside Payslip actions; mobile read-only. */
+.payroll-payment-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.8fr) minmax(180px, 1fr);
+  gap: 8px 12px;
+  align-items: center;
+  margin: 10px 0 8px;
+}
+.payroll-payment-row label { font-weight: 700; }
+.payroll-payment-date-input { width: 100%; box-sizing: border-box; }
+.payroll-payment-date-input.is-saving { opacity: 1; }
+.payroll-payment-date-readonly { display: none; font-weight: 700; padding: 8px 0; }
+@media (max-width: 600px) {
+  .payroll-payment-row { display: block; margin: 10px 0 8px; }
+  .payroll-payment-row label { display: block; margin-bottom: 3px; }
+  .payroll-payment-date-input { display: none !important; }
+  .payroll-payment-date-readonly { display: block; }
+}
+
+
+/* V5.6 unified system status */
+.home-system-status { display:flex; justify-content:flex-end; align-items:center; gap:8px; margin:14px 8px 4px; }
+.home-system-state,.home-system-check { appearance:none; border:1px solid #d8e8d4; background:#f8fbf7; border-radius:999px; padding:8px 12px; min-height:38px; font:700 15px/1.2 inherit; color:#12351e; cursor:pointer; box-sizing:border-box; }
+.home-system-state { display:inline-flex; align-items:center; gap:7px; }
+.home-system-dot { width:10px; height:10px; border-radius:50%; background:#8a948c; flex:0 0 auto; }
+.home-system-state.is-ok .home-system-dot { background:#16a34a; }
+.home-system-state.is-warning .home-system-dot { background:#d69e00; }
+.home-system-state.is-error .home-system-dot { background:#d11a2a; }
+.home-system-state.is-checking .home-system-dot { background:#8a948c; }
+.home-system-details { margin:8px 8px 14px; padding:12px 14px; border:1px solid #efb0b7; border-radius:14px; background:#fff4f5; color:#9f1221; font-size:14px; line-height:1.55; }
+.home-system-details-title { font-weight:800; margin-bottom:4px; }
+.home-menu-after-status { margin-top:10px; }
+@media (max-width:600px){ .home-system-status{justify-content:space-between;margin-top:12px}.home-system-state,.home-system-check{font-size:14px;padding:8px 10px;} }
+
+/* V5.6 Payment Date: visible text is always dd-mm-yyyy; no grey flash while saving. */
+.payroll-payment-date-input { font-variant-numeric: tabular-nums; }
+
+/* V5.6 dashboard system information */
+.system-info-grid { display:grid; gap:0; margin-top:4px; }
+.system-info-row { display:grid; grid-template-columns:minmax(130px,1fr) minmax(160px,1.5fr); gap:12px; padding:10px 0; border-bottom:1px solid #e3e8e1; align-items:center; }
+.system-info-row:last-child{border-bottom:0}.system-info-row span{color:#647067}.system-info-row strong{text-align:right;overflow-wrap:anywhere}
+@media(max-width:600px){.system-info-row{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:8px}.system-info-row strong{font-size:13px}}
+
+/* V5.6 resignation workflow and Dashboard */
+.resign-panel{margin-top:12px;padding:14px;border:1px solid #efb3b3;border-radius:14px;background:#fff8f8}.resign-panel-title{font-weight:700;margin-bottom:8px}.resign-date-row{display:flex;gap:8px}.resign-date-row select{flex:1}.resign-date-row select:last-child{flex:1.3}.resign-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.resign-actions .btn{margin:0}.resigned-worker-item{cursor:default}.dashboard-resigned-list{margin-top:10px;border-top:1px solid #e0e8df}.dashboard-resigned-row{padding:10px 0;border-bottom:1px solid #e0e8df;display:flex;flex-direction:column;gap:3px}.dashboard-resigned-row span{color:#657267;font-size:.92em}@media(max-width:600px){.resign-actions{grid-template-columns:1fr}}
+
+.topbar .page-title{flex:1;min-width:0;overflow-wrap:anywhere}.page-version{margin-left:auto;flex:none;white-space:nowrap;font-size:12px;color:#71816c;font-weight:600}.ledger-debt strong{color:#b42318}
+@media print{.page-version{display:none}}
