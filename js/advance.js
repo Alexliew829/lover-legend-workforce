@@ -2,6 +2,8 @@ let workersCache = [];
 let advanceLedgerCache = [];
 let editingAdvanceRow = null;
 let payrollRepaymentLoading = false;
+let payrollRepaymentReady = false;
+let payrollRepaymentReload = false;
 let payrollAbsenceStatusMap = new Map();
 let advanceHistoryVisible = false;
 
@@ -110,6 +112,7 @@ function applyPayrollAbsenceStatuses(statuses) {
 }
 
 function applyAdvanceBootstrapData(data) {
+  payrollRepaymentReady = false;
   workersCache = Array.isArray(data?.workers) ? data.workers : [];
   advanceLedgerCache = (Array.isArray(data?.advances) ? data.advances : [])
     .map(item => ({
@@ -157,11 +160,11 @@ function updateAdvanceBrowserCache() {
 }
 
 async function loadPayrollRepaymentsInBackground() {
-  if (payrollRepaymentLoading) return;
+  if (payrollRepaymentLoading) { payrollRepaymentReload = true; return; }
   payrollRepaymentLoading = true;
 
   try {
-    const payrolls = await api("getPayrolls");
+    const payrolls = await api("getPayrolls", {}, { forceRefresh: true });
     const repayments = [];
     const refreshedAbsenceStatusMap = new Map();
 
@@ -237,11 +240,15 @@ async function loadPayrollRepaymentsInBackground() {
       ...advanceLedgerCache.filter(item => item["交易来源"] !== "Payroll"),
       ...repayments
     ];
+    payrollRepaymentReady = true;
     renderAdvanceLedger(advanceLedgerCache);
   } catch (_) {
+    payrollRepaymentReady = false;
+    if (advanceHistoryVisible) renderAdvanceHistory(advanceLedgerCache);
     // Payroll 历史载入失败不影响欠款输入与保存。
   } finally {
     payrollRepaymentLoading = false;
+    if (payrollRepaymentReload) { payrollRepaymentReload = false; loadPayrollRepaymentsInBackground(); }
   }
 }
 
@@ -1064,11 +1071,24 @@ function renderAdvanceHistory(advances) {
       </div>`;
     }).join("");
 
+    const balance = lifecycleRecords.reduce((totals, record) => {
+      const amount = Number(record.remaining || 0);
+      const type = String(record.item["项目"] || record.item["类型"] || "");
+      totals[type === "准证" ? "permit" : "advance"] += amount;
+      return totals;
+    }, { advance: 0, permit: 0 });
+    const total = balance.advance + balance.permit;
+    const summary = payrollRepaymentReady ? `<div class="advance-history-summary">
+      <div><span>还欠支粮</span><strong>${formatCurrency(balance.advance)}</strong></div>
+      <div><span>还欠准证</span><strong>${formatCurrency(balance.permit)}</strong></div>
+      <div class="advance-history-total ${total > 0.005 ? "is-owing" : "is-cleared"}"><span>当前未清欠款</span><strong>${formatCurrency(total)}</strong></div>
+    </div>` : '<div class="muted">还款资料尚未确认，暂不显示欠款汇总。</div>';
     return `<div class="worker-item advance-history-card">
       <div class="worker-name">${escapeHtml(group.workerNo)} · ${escapeHtml(group.workerName)}</div>
       <div class="muted advance-company">${escapeHtml(group.company)}</div>
       <div class="advance-history-section-title is-borrow">借款 / 欠款记录（+）</div>
       <div class="advance-history-lines">${rows}</div>
+      ${summary}
     </div>`;
   }).filter(Boolean).join("") || '<p class="muted">还没有欠款历史记录。</p>';
 }

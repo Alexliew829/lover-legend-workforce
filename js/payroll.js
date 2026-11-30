@@ -1,6 +1,16 @@
 let payrollWorkers = [];
 let payrollAdvances = [];
 let payrollRecords = [];
+let paymentDateSaving = false;
+let paymentDateRevision = 0;
+const paymentDateConfirmed = new Map();
+function preserveConfirmedPaymentDates(records, revision) {
+  records.forEach(item => {
+    const saved = paymentDateConfirmed.get(normalizePayrollMonth(item["月份"]));
+    if (saved && saved.revision > revision) item["发薪日期"] = saved.date;
+  });
+  return records;
+}
 let selectedPayrollWorker = null;
 let editingPayrollOriginalKey = null;
 
@@ -208,11 +218,13 @@ async function loadPayrollPage() {
     applyPayrollMobileReadonlyMode();
   }
 
+  const dateRevision = paymentDateRevision;
   try {
     const data = cached && typeof refreshReadWithRetry_ === "function"
       ? await refreshReadWithRetry_("getPayrollBootstrap", {})
       : await loadPayrollBootstrapWithRetry(false);
 
+    if (Array.isArray(data?.payrolls)) preserveConfirmedPaymentDates(data.payrolls, dateRevision);
     applyPayrollBootstrapData(data);
     showStatus("status", "系统已就绪，可以计算 Payroll", true);
     await restorePayrollSelection();
@@ -414,9 +426,10 @@ async function restorePayrollSelection() {
   sessionStorage.removeItem("payrollYear");
 }
 async function refreshPayrollSourceData() {
+  const dateRevision = paymentDateRevision;
   const data = await api("getPayrollData");
   payrollAdvances = data?.advances || [];
-  payrollRecords = data?.payrolls || [];
+  payrollRecords = preserveConfirmedPaymentDates(data?.payrolls || [], dateRevision);
 }
 
 function resetPayrollEntryFields({ keepWorkerSelection = false } = {}) {
@@ -1444,49 +1457,60 @@ function payrollInputValueToDate(value) {
   return `${match[1]}-${match[2]}-${match[3]}`;
 }
 
-async function updatePayrollPaymentDate(company, workerNo, month, input) {
-  if (isPayrollMobileReadonly()) return;
+function refreshVisiblePaymentDates(month, date) {
+  const normalized = normalizePayrollMonth(month);
+  document.querySelectorAll(".payroll-payment-date-input").forEach(el => {
+    if (el.dataset.payrollMonth !== normalized) return;
+    el.value = date;
+    el.dataset.savedValue = date;
+    const readonly = el.closest(".payroll-payment-row")?.querySelector(".payroll-payment-date-readonly");
+    if (readonly) readonly.textContent = date;
+  });
+}
 
-  const payDate = payrollInputValueToDate(input?.value);
+async function updatePayrollPaymentDate(company, workerNo, month, input) {
+  if (isPayrollMobileReadonly() || paymentDateSaving) return;
+  const oldValue = input.dataset.savedValue || "";
+  const payDate = payrollInputValueToDate(input.value);
   if (!payDate) {
+    input.value = oldValue;
     showStatus("status", "请选择正确的发薪日期", false);
     return;
   }
 
-  const oldValue = input.dataset.savedValue || "";
-  const dateInputs = [...document.querySelectorAll(".payroll-payment-date-input")];
-  dateInputs.forEach(el => el.disabled = true);
+  paymentDateSaving = true;
+  const normalized = normalizePayrollMonth(month);
+  const setBusy = busy => document.querySelectorAll(".payroll-payment-date-input").forEach(el => {
+    el.disabled = busy;
+  });
+  const notify = (message, ok) => {
+    showStatus("status", message, ok);
+    const notice = document.getElementById("payrollPaymentDateNotice");
+    if (notice) { notice.hidden = false; notice.textContent = message; notice.className = "status " + (ok ? "ok" : "err"); }
+  };
+  setBusy(true);
   input.classList.add("is-saving");
-
   try {
-    showStatus("status", "正在保存 Payment Date...", true);
-    const result = await api("updatePayrollPaymentDate", {
-      key: { company, workerNo, month },
-      payDate
-    });
-
-    const savedDate = result?.["发薪日期"] || payDate;
+    notify("正在修改本月所有工人发薪日期…", true);
+    const result = await api("updatePayrollPaymentDate", { key: { company, workerNo, month }, payDate });
+    const savedDate = payrollDateToInputValue(result?.["发薪日期"] || payDate);
+    paymentDateConfirmed.set(normalized, { date: savedDate, revision: ++paymentDateRevision });
     payrollRecords.forEach(item => {
-      if (normalizePayrollMonth(item["月份"]) === normalizePayrollMonth(month)) item["发薪日期"] = savedDate;
+      if (normalizePayrollMonth(item["月份"]) === normalized) item["发薪日期"] = savedDate;
     });
-    renderPayrollHistory();
+    refreshVisiblePaymentDates(normalized, savedDate);
     if (typeof setApiCachedData === "function") {
-      // V5.6: Payslip reads getPayrolls; refresh that cache immediately so
-      // a manually changed Payment Date is used by the very next print.
       setApiCachedData("getPayrolls", {}, payrollRecords);
-      setApiCachedData("getPayrollBootstrap", {}, {
-        workers: payrollWorkers,
-        advances: payrollAdvances,
-        payrolls: payrollRecords
-      });
+      setApiCachedData("getPayrollBootstrap", {}, { workers: payrollWorkers, advances: payrollAdvances, payrolls: payrollRecords });
     }
-    showStatus("status", `全员发薪日期已保存：${payDate}`, true);
+    notify(`本月所有工人发薪日期已更新：${savedDate}`, true);
   } catch (error) {
-    if (oldValue) input.value = oldValue;
-    showStatus("status", error.message || "Payment Date 保存失败", false);
+    input.value = oldValue;
+    notify(error.message || "Payment Date 保存失败", false);
   } finally {
+    paymentDateSaving = false;
     input.classList.remove("is-saving");
-    dateInputs.forEach(el => el.disabled = false);
+    setBusy(false);
   }
 }
 
@@ -1557,6 +1581,8 @@ const summaryParts = [];
             maxlength="10"
             placeholder="dd-mm-yyyy"
             value="${escapePayrollHtml(payrollDateToInputValue(item["发薪日期"]) || payrollDateToInputValue(new Date()))}"
+            data-payroll-month="${escapePayrollHtml(normalizePayrollMonth(item["月份"]))}"
+            ${paymentDateSaving ? "disabled" : ""}
             data-saved-value="${escapePayrollHtml(payrollDateToInputValue(item["发薪日期"]) || payrollDateToInputValue(new Date()))}"
             onchange="updatePayrollPaymentDate('${escapePayrollJsString(item["公司"] || "")}', '${escapePayrollJsString(item["工人编号"] || "")}', '${escapePayrollJsString(normalizePayrollMonth(item["月份"]))}', this)"
           />

@@ -1,4 +1,4 @@
-const CACHE_NAME = "ll-workforce-v600";
+const CACHE_NAME = "ll-workforce-v610";
 
 const APP_SHELL = [
   "./app/index.html",
@@ -11,29 +11,29 @@ const APP_SHELL = [
   "./app/worker-ledger.html",
   "./manifest.json",
 
-  "./css/style.css?v=6.0",
+  "./css/style.css?v=6.1",
 
-  "./js/config.js?v=6.0",
-  "./js/app.js?v=6.0",
-  "./js/api.js?v=6.0",
-  "./js/format.js?v=6.0",
-  "./js/dashboard.js?v=6.0",
-  "./js/worker.js?v=6.0",
-  "./js/advance.js?v=6.0",
-  "./js/payroll.js?v=6.0",
-  "./js/payslip.js?v=6.0",
-  "./js/worker-ledger.js?v=6.0",
+  "./js/config.js?v=6.1",
+  "./js/app.js?v=6.1",
+  "./js/api.js?v=6.1",
+  "./js/format.js?v=6.1",
+  "./js/dashboard.js?v=6.1",
+  "./js/worker.js?v=6.1",
+  "./js/advance.js?v=6.1",
+  "./js/payroll.js?v=6.1",
+  "./js/payslip.js?v=6.1",
+  "./js/worker-ledger.js?v=6.1",
 
   "./assets/lover-legend-green.png",
   "./assets/lover-legend-red.jpg",
-  "./assets/icons/apple-touch-icon.png?v=6.0",
-  "./assets/icons/favicon.ico?v=6.0",
-  "./assets/icons/icon-32.png?v=6.0",
-  "./assets/icons/icon-180.png?v=6.0",
-  "./assets/icons/icon-192.png?v=6.0",
-  "./assets/icons/icon-256.png?v=6.0",
-  "./assets/icons/icon-512.png?v=6.0",
-  "./assets/icons/maskable-icon-512.png?v=6.0"
+  "./assets/icons/apple-touch-icon.png?v=6.1",
+  "./assets/icons/favicon.ico?v=6.1",
+  "./assets/icons/icon-32.png?v=6.1",
+  "./assets/icons/icon-180.png?v=6.1",
+  "./assets/icons/icon-192.png?v=6.1",
+  "./assets/icons/icon-256.png?v=6.1",
+  "./assets/icons/icon-512.png?v=6.1",
+  "./assets/icons/maskable-icon-512.png?v=6.1"
 ];
 
 self.addEventListener("install", event => {

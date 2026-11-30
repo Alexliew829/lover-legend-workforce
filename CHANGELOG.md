@@ -1,3 +1,7 @@
+## V6.1
+- Refresh all visible payment dates after server confirmation without rebuilding the list.
+- Show outstanding advance and permit totals in debt history after repayment data loads.
+
 ## V6.0
 - Shared monthly payment date across companies.
 - Remove redundant debt total and align deduction summary.

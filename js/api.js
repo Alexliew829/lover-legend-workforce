@@ -1,6 +1,6 @@
 const API_READ_CACHE_MS = 30000;
 const API_STALE_CACHE_MS = 24 * 60 * 60 * 1000;
-const API_CACHE_PREFIX = "ll-api-cache-v600:";
+const API_CACHE_PREFIX = "ll-api-cache-v610:";
 const API_PREVIOUS_CACHE_PREFIXES = ["ll-api-cache-v580:", "ll-api-cache-v570:", "ll-api-cache-v560:", "ll-api-cache-v540:", "ll-api-cache-v530:", "ll-api-cache-v520:", "ll-api-cache-v510:", "ll-api-cache-v490:", "ll-api-cache-v470:", "ll-api-cache-v460:"];
 
 const apiReadCache = new Map();
@@ -117,6 +117,7 @@ const API_WRITE_ACTIONS = new Set([
   "savePayroll",
   "deletePayroll",
   "markPayrollPrinted",
+  "updatePayrollPaymentDate",
   "clearCache",
   "restoreYearlyBackup",
   "restorePayrollPayslipBackup",
@@ -185,6 +186,7 @@ const API_INVALIDATION_MAP = {
     "getAdvanceLedger",
     "getDashboardSummary"
   ],
+  updatePayrollPaymentDate: ["getPayrolls", "getPayrollData", "getPayrollBootstrap", "getAdvanceLedger", "getAdvanceBootstrap", "getDashboardSummary", "getSystemStatus", "getWorkerFinancialHistory"],
   markPayrollPrinted: [
     "getPayrolls",
     "getPayrollBootstrap",

@@ -1594,3 +1594,11 @@ select[name="existingWorkerNo"] {
 /* V6.0: full-width deduction summary */
 .debt-row .debt-type-deduction-summary { grid-column: 1 / -1; width: 100%; justify-content: space-between; }
 .debt-type-deduction-summary span, .debt-type-deduction-summary strong { white-space: nowrap; }
+
+/* V6.1 debt history summary */
+.advance-history-summary { margin-top: 12px; padding: 10px; border-top: 1px solid #d4e2cf; }
+.advance-history-summary > div { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin: 5px 0; }
+.advance-history-summary strong { white-space: nowrap; }
+.advance-history-total { border-top: 1px solid #d4e2cf; padding-top: 8px; font-weight: 900; }
+.advance-history-total.is-owing { color: #b00000; }
+.advance-history-total.is-cleared { color: #13752e; }
