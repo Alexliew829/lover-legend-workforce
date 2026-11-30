@@ -124,6 +124,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (
       event.target.classList.contains("debt-record-deduction-input") ||
       event.target.name === "allowance" ||
+      event.target.name === "annualBonus" ||
       event.target.id === "allowance" ||
       event.target.name === "liveCommission" ||
       event.target.id === "liveCommission"
@@ -154,6 +155,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (
       event.target.name === "allowance" ||
+      event.target.name === "annualBonus" ||
       event.target.id === "allowance" ||
       event.target.name === "liveCommission" ||
       event.target.id === "liveCommission"
@@ -170,7 +172,8 @@ document.addEventListener("DOMContentLoaded", () => {
 form.addEventListener("keydown", event => {
     if (
       event.key === "Enter" &&
-      (event.target.name === "allowance" || event.target.name === "liveCommission")
+      (event.target.name === "allowance" ||
+      event.target.name === "annualBonus" || event.target.name === "liveCommission")
     ) {
         event.preventDefault();
         event.target.blur();
@@ -431,6 +434,8 @@ function resetPayrollEntryFields({ keepWorkerSelection = false } = {}) {
 
   const liveCommissionInput = getLiveCommissionInput(form);
   if (liveCommissionInput) liveCommissionInput.value = "";
+    const bonusInput = form.elements.annualBonus || document.getElementById("annualBonus");
+    if (bonusInput) bonusInput.value = "";
 
   form.remark.value = "";
 
@@ -992,6 +997,8 @@ function renderDebtList() {
         : "";
     }
 
+    const bonusInput = form.elements.annualBonus || document.getElementById("annualBonus");
+    if (bonusInput) bonusInput.value = parsePayrollMoney(current["年终花红"]) > 0 ? moneyInput(parsePayrollMoney(current["年终花红"])) : "";
     form.remark.value = String(current["备注"] || "");
     showStatus("status", "正在编辑已保存的 Payroll", true);
   } else {
@@ -1004,6 +1011,8 @@ function renderDebtList() {
 
     const liveCommissionInput = getLiveCommissionInput(form);
     if (liveCommissionInput) liveCommissionInput.value = "";
+    const bonusInput = form.elements.annualBonus || document.getElementById("annualBonus");
+    if (bonusInput) bonusInput.value = "";
 
     const defaultAbsenceAction = form.querySelector('input[name="absenceAction"][value="扣薪"]');
     if (defaultAbsenceAction) defaultAbsenceAction.checked = true;
@@ -1028,6 +1037,10 @@ function getLiveCommissionInput(form = document.getElementById("payrollForm")) {
 
 function getLiveCommissionAmount() {
   const input = getLiveCommissionInput();
+  return input ? parsePayrollMoney(input.value) : 0;
+}
+function getAnnualBonusAmount() {
+  const input = document.getElementById("annualBonus");
   return input ? parsePayrollMoney(input.value) : 0;
 }
 
@@ -1058,6 +1071,7 @@ function calculatePayroll() {
   const grossSalary = getGrossSalary();
   const allowance = getAllowanceAmount();
   const liveCommission = getLiveCommissionAmount();
+  const annualBonus = getAnnualBonusAmount();
   const absence = getAbsenceSummary();
   const absenceAction = form.querySelector('input[name="absenceAction"]:checked')?.value || "扣薪";
   const absenceDeduction = absenceAction === "扣薪" ? absence.expectedAmount : 0;
@@ -1100,7 +1114,7 @@ function calculatePayroll() {
   const totalDeduction = absenceDeduction + debtDeduction;
   const netSalary = Math.max(
     0,
-    grossSalary + allowance + liveCommission - totalDeduction
+    grossSalary + allowance + liveCommission + annualBonus - totalDeduction
   );
   const remainingDebt = Math.max(0, totalOutstanding - debtDeduction);
 
@@ -1114,6 +1128,7 @@ function calculatePayroll() {
     grossSalary,
     allowance,
     liveCommission,
+    annualBonus,
     absence,
     absenceAction,
     absenceDeduction,
@@ -1209,9 +1224,9 @@ async function handlePayrollSubmit(event) {
     }
     if (
       calculation.totalDeduction >
-      calculation.grossSalary + calculation.allowance + calculation.liveCommission
+      calculation.grossSalary + calculation.allowance + calculation.liveCommission + calculation.annualBonus
     ) {
-      throw new Error("总扣款不能超过本月工资、津贴和直播佣金总额");
+      throw new Error("总扣款不能超过本月工资、津贴、直播佣金及年终花红总额");
     }
 
     const deductions = Object.fromEntries(DEBT_TYPES.map(type => [type, 0]));
@@ -1254,6 +1269,7 @@ async function handlePayrollSubmit(event) {
       updateDefaultAllowance: parsePayrollMoney(selectedPayrollWorker?.["默认津贴"]) !== calculation.allowance,
       confirmPrintedUpdate: Boolean(editingPayrollOriginalKey),
       liveCommission: calculation.liveCommission,
+      annualBonus: calculation.annualBonus,
       absenceDays: calculation.absence.days,
       absenceAction: calculation.absenceAction,
       absenceExpectedAmount: calculation.absence.expectedAmount,
@@ -1337,6 +1353,7 @@ async function handlePayrollSubmit(event) {
       "基本薪水": payroll.basicSalary,
       "津贴": payroll.allowance,
       "直播佣金": payroll.liveCommission,
+      "年终花红": payroll.annualBonus,
       "缺席天数": payroll.absenceDays,
       "缺席处理": payroll.absenceAction,
       "缺席应扣金额": payroll.absenceExpectedAmount,
@@ -1508,6 +1525,7 @@ function renderPayrollHistory() {
    const absenceDays = Number(item["缺席天数"]) || 0;
 const allowance = parsePayrollMoney(item["津贴"]);
 const liveCommission = parsePayrollMoney(item["直播佣金"]);
+const annualBonus = parsePayrollMoney(item["年终花红"]);
 const totalDeduction = parsePayrollMoney(item["总扣款"]);
 const debtBalance = parsePayrollMoney(item["欠款余额"]);
 const summaryParts = [];
@@ -1527,6 +1545,7 @@ const summaryParts = [];
         <div class="muted">${escapePayrollHtml(normalizePayrollMonth(item["月份"]))} · 本月工资 : ${formatPayrollCurrency(item["基本薪水"])}</div>
        ${allowance > 0 ? `<div class="muted">津贴 : ${formatPayrollCurrency(allowance)}</div>` : ""}
       ${liveCommission > 0 ? `<div class="muted">直播佣金 : ${formatPayrollCurrency(liveCommission)}</div>` : ""}
+      ${annualBonus > 0 ? `<div class="muted">年终花红 : ${formatPayrollCurrency(annualBonus)}</div>` : ""}
       ${absenceDays > 0 ? `<div class="muted payroll-record-summary">缺席 ${formatDayCount(absenceDays)} 天 · ${escapePayrollHtml(parsePayrollMoney(item["缺席扣款"]) > 0 ? "扣薪" : "免扣")}</div>` : ""}
       <div class="payroll-total-deduction-line"><span>本月扣款：</span><strong>${formatPayrollCurrency(totalDeduction)}</strong></div>
       <div class="payroll-debt-balance-line"><span>累计欠款：</span><strong>${formatPayrollCurrency(debtBalance)}</strong></div>

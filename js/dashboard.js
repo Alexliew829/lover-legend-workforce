@@ -239,7 +239,7 @@ function getDashboardMonthKey() {
   return `${document.getElementById("dashboardMonth").value}-${document.getElementById("dashboardYear").value}`;
 }
 
-const DASHBOARD_BROWSER_CACHE_PREFIX = "ll-dashboard-v560-";
+const DASHBOARD_BROWSER_CACHE_PREFIX = "ll-dashboard-v570-";
 const DASHBOARD_BROWSER_CACHE_MAX_AGE = 12 * 60 * 60 * 1000;
 
 function readDashboardBrowserCache(monthKey) {
@@ -1021,8 +1021,8 @@ async function loadDashboardSystemInfo() {
   try {
     const data = await api("getSystemStatus", {}, { forceRefresh: true });
     const rows = [
-      ["版本", "V5.6 Enterprise Stable"],
-      ["API 版本", "5.6.0"],
+      ["版本", "V5.7 Enterprise Stable"],
+      ["API 版本", "5.7.0"],
       ["Revision（上次 → 当前）", `${data?.previousRevision ?? "-"} → ${data?.revision ?? "-"}`],
       ["储存方式", "Google Sheet 自动同步"],
       ["Google Sheet", data?.sheetConnected ? "已连接 Google Web App" : "连接异常"],
@@ -1033,6 +1033,6 @@ async function loadDashboardSystemInfo() {
     ];
     box.innerHTML = rows.map(([k,v]) => `<div class="system-info-row"><span>${k}</span><strong>${v}</strong></div>`).join("");
   } catch (_) {
-    box.innerHTML = `<div class="system-info-row"><span>版本</span><strong>V5.6 Enterprise Stable</strong></div><div class="system-info-row"><span>API 版本</span><strong>5.6.0</strong></div><div class="system-info-row"><span>Google Sheet</span><strong>连接异常</strong></div>`;
+    box.innerHTML = `<div class="system-info-row"><span>版本</span><strong>V5.7 Enterprise Stable</strong></div><div class="system-info-row"><span>API 版本</span><strong>5.7.0</strong></div><div class="system-info-row"><span>Google Sheet</span><strong>连接异常</strong></div>`;
   }
 }

@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 
-const HOME_SYSTEM_STATUS_CACHE_KEY = "ll-workforce-system-status-v560";
+const HOME_SYSTEM_STATUS_CACHE_KEY = "ll-workforce-system-status-v570";
 let homeSystemStatusData = null;
 
 function renderHomeSystemStatus(data) {
