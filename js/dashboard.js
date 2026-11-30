@@ -239,7 +239,7 @@ function getDashboardMonthKey() {
   return `${document.getElementById("dashboardMonth").value}-${document.getElementById("dashboardYear").value}`;
 }
 
-const DASHBOARD_BROWSER_CACHE_PREFIX = "ll-dashboard-v590-";
+const DASHBOARD_BROWSER_CACHE_PREFIX = "ll-dashboard-v600-";
 const DASHBOARD_BROWSER_CACHE_MAX_AGE = 12 * 60 * 60 * 1000;
 
 function readDashboardBrowserCache(monthKey) {
@@ -846,7 +846,7 @@ async function handleYearEndClose() {
 function downloadBackupJson(backup) {
   const now = new Date();
   const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {timeZone:"Asia/Kuala_Lumpur",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(now).map(p=>[p.type,p.value]));
-  const filename = `Lover Legend Workforce Backup_${parts.year}-${parts.month}-${parts.day}_V${window.LL_CONFIG?.VERSION || "5.9"}_${parts.hour}-${parts.minute}-${parts.second}.json`;
+  const filename = `Lover Legend Workforce Backup_${parts.year}-${parts.month}-${parts.day}_V${window.LL_CONFIG?.VERSION || "6.0"}_${parts.hour}-${parts.minute}-${parts.second}.json`;
 
   const blob = new Blob(
     [JSON.stringify(backup, null, 2)],
@@ -1012,7 +1012,7 @@ async function loadDashboardSystemInfo() {
   try {
     const data = await api("getSystemStatus", {}, { forceRefresh: true });
     const rows = [
-      ["版本", "V5.9 Enterprise Stable"],
+      ["版本", "V6.0 Enterprise Stable"],
       ["API 版本", String(data?.apiVersion || "未知")],
       ["Revision（上次 → 当前）", `${data?.previousRevision ?? "-"} → ${data?.revision ?? "-"}`],
       ["储存方式", "Google Sheet 自动同步"],
@@ -1024,6 +1024,6 @@ async function loadDashboardSystemInfo() {
     ];
     box.innerHTML = rows.map(([k,v]) => `<div class="system-info-row"><span>${k}</span><strong>${v}</strong></div>`).join("");
   } catch (_) {
-    box.innerHTML = `<div class="system-info-row"><span>版本</span><strong>V5.9 Enterprise Stable</strong></div><div class="system-info-row"><span>API 版本</span><strong>未确认</strong></div><div class="system-info-row"><span>Google Sheet</span><strong>连接异常</strong></div>`;
+    box.innerHTML = `<div class="system-info-row"><span>版本</span><strong>V6.0 Enterprise Stable</strong></div><div class="system-info-row"><span>API 版本</span><strong>未确认</strong></div><div class="system-info-row"><span>Google Sheet</span><strong>连接异常</strong></div>`;
   }
 }

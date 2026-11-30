@@ -1590,3 +1590,7 @@ select[name="existingWorkerNo"] {
 @media print{.page-version{display:none}}
 
 .topbar .page-version{flex:0 0 auto;margin-left:auto;white-space:nowrap}.ledger-summary .ledger-debt strong{color:#b42318;font-weight:800}
+
+/* V6.0: full-width deduction summary */
+.debt-row .debt-type-deduction-summary { grid-column: 1 / -1; width: 100%; justify-content: space-between; }
+.debt-type-deduction-summary span, .debt-type-deduction-summary strong { white-space: nowrap; }

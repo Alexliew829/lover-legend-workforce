@@ -1,3 +1,7 @@
+## V6.0
+- Shared monthly payment date across companies.
+- Remove redundant debt total and align deduction summary.
+
 ## V5.9
 Version labels on all pages, versioned assets, network-first PWA resources, ledger controls and backup filename. Backup fixture tested.
 

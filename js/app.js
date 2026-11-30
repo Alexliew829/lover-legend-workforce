@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 
-const HOME_SYSTEM_STATUS_CACHE_KEY = "ll-workforce-system-status-v590";
+const HOME_SYSTEM_STATUS_CACHE_KEY = "ll-workforce-system-status-v600";
 let homeSystemStatusData = null;
 
 function renderHomeSystemStatus(data) {
@@ -53,7 +53,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 document.addEventListener("DOMContentLoaded", () => {
- const version = "V" + (window.LL_CONFIG?.VERSION || "5.9");
+ const version = "V" + (window.LL_CONFIG?.VERSION || "6.0");
  document.querySelectorAll(".page-version").forEach(el => el.textContent = version);
  const home = document.querySelector(".header .version"); if(home) home.textContent = version + " Enterprise Stable";
 });

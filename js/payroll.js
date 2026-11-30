@@ -932,7 +932,6 @@ function renderDebtRecordDetails(type, totalBalance, current, legacyTotal) {
   return `
     <div class="debt-record-details">
       ${rows}
-      <div class="debt-record-total">累计欠款：${formatPayrollCurrency(totalBalance)}</div>
     </div>`;
 }
 
@@ -1455,6 +1454,8 @@ async function updatePayrollPaymentDate(company, workerNo, month, input) {
   }
 
   const oldValue = input.dataset.savedValue || "";
+  const dateInputs = [...document.querySelectorAll(".payroll-payment-date-input")];
+  dateInputs.forEach(el => el.disabled = true);
   input.classList.add("is-saving");
 
   try {
@@ -1464,15 +1465,11 @@ async function updatePayrollPaymentDate(company, workerNo, month, input) {
       payDate
     });
 
-    const record = payrollRecords.find(item =>
-      String(item["公司"] || "") === String(company || "") &&
-      String(item["工人编号"] || "") === String(workerNo || "") &&
-      normalizePayrollMonth(item["月份"]) === normalizePayrollMonth(month)
-    );
-    if (record) record["发薪日期"] = result?.["发薪日期"] || payDate;
-
-    input.value = result?.["发薪日期"] || payDate;
-    input.dataset.savedValue = input.value;
+    const savedDate = result?.["发薪日期"] || payDate;
+    payrollRecords.forEach(item => {
+      if (normalizePayrollMonth(item["月份"]) === normalizePayrollMonth(month)) item["发薪日期"] = savedDate;
+    });
+    renderPayrollHistory();
     if (typeof setApiCachedData === "function") {
       // V5.6: Payslip reads getPayrolls; refresh that cache immediately so
       // a manually changed Payment Date is used by the very next print.
@@ -1483,12 +1480,13 @@ async function updatePayrollPaymentDate(company, workerNo, month, input) {
         payrolls: payrollRecords
       });
     }
-    showStatus("status", `Payment Date 已保存：${payDate}`, true);
+    showStatus("status", `全员发薪日期已保存：${payDate}`, true);
   } catch (error) {
     if (oldValue) input.value = oldValue;
     showStatus("status", error.message || "Payment Date 保存失败", false);
   } finally {
     input.classList.remove("is-saving");
+    dateInputs.forEach(el => el.disabled = false);
   }
 }
 
