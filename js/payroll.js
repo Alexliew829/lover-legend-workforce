@@ -2,6 +2,7 @@ let payrollWorkers = [];
 let payrollAdvances = [];
 let payrollRecords = [];
 let paymentDateSaving = false;
+let pendingPaymentDate = null;
 let paymentDateRevision = 0;
 const paymentDateConfirmed = new Map();
 function preserveConfirmedPaymentDates(records, revision) {
@@ -1180,6 +1181,7 @@ function getPayrollPaymentDate() {
 
 async function handlePayrollSubmit(event) {
   event.preventDefault();
+  if (paymentDateSaving) { showStatus("status", "发薪日期同步中，请稍候", false); return; }
 
   if (isPayrollMobileReadonly()) {
     showPayrollDesktopOnlyMessage();
@@ -1457,14 +1459,28 @@ function payrollInputValueToDate(value) {
   return `${match[1]}-${match[2]}-${match[3]}`;
 }
 
-function refreshVisiblePaymentDates(month, date) {
+function refreshVisiblePaymentDates(month, date, confirmed = true) {
   const normalized = normalizePayrollMonth(month);
   document.querySelectorAll(".payroll-payment-date-input").forEach(el => {
     if (el.dataset.payrollMonth !== normalized) return;
     el.value = date;
-    el.dataset.savedValue = date;
+    if (confirmed) el.dataset.savedValue = date;
     const readonly = el.closest(".payroll-payment-row")?.querySelector(".payroll-payment-date-readonly");
     if (readonly) readonly.textContent = date;
+  });
+}
+
+function setPaymentDatePrintLock(busy) {
+  document.querySelectorAll("#payrollList .payslip-link").forEach(link => {
+    if (busy) {
+      if (link.hasAttribute("href")) link.dataset.pendingHref = link.getAttribute("href");
+      link.removeAttribute("href");
+      link.setAttribute("aria-disabled", "true");
+    } else {
+      if (link.dataset.pendingHref) link.setAttribute("href", link.dataset.pendingHref);
+      delete link.dataset.pendingHref;
+      link.removeAttribute("aria-disabled");
+    }
   });
 }
 
@@ -1478,8 +1494,10 @@ async function updatePayrollPaymentDate(company, workerNo, month, input) {
     return;
   }
 
+  if (payDate === oldValue) return;
   paymentDateSaving = true;
   const normalized = normalizePayrollMonth(month);
+  pendingPaymentDate = { month: normalized, date: payDate };
   const setBusy = busy => document.querySelectorAll(".payroll-payment-date-input").forEach(el => {
     el.disabled = busy;
   });
@@ -1488,10 +1506,14 @@ async function updatePayrollPaymentDate(company, workerNo, month, input) {
     const notice = document.getElementById("payrollPaymentDateNotice");
     if (notice) { notice.hidden = false; notice.textContent = message; notice.className = "status " + (ok ? "ok" : "err"); }
   };
+  refreshVisiblePaymentDates(normalized, payDate, false);
   setBusy(true);
+  setPaymentDatePrintLock(true);
   input.classList.add("is-saving");
   try {
-    notify("正在修改本月所有工人发薪日期…", true);
+    notify("发薪日期同步中…", true);
+    const notice = document.getElementById("payrollPaymentDateNotice");
+    if (notice) notice.className = "status";
     const result = await api("updatePayrollPaymentDate", { key: { company, workerNo, month }, payDate });
     const savedDate = payrollDateToInputValue(result?.["发薪日期"] || payDate);
     paymentDateConfirmed.set(normalized, { date: savedDate, revision: ++paymentDateRevision });
@@ -1505,12 +1527,19 @@ async function updatePayrollPaymentDate(company, workerNo, month, input) {
     }
     notify(`本月所有工人发薪日期已更新：${savedDate}`, true);
   } catch (error) {
-    input.value = oldValue;
-    notify(error.message || "Payment Date 保存失败", false);
+    document.querySelectorAll(".payroll-payment-date-input").forEach(el => {
+      if (el.dataset.payrollMonth !== normalized) return;
+      el.value = el.dataset.savedValue || "";
+      const readonly = el.closest(".payroll-payment-row")?.querySelector(".payroll-payment-date-readonly");
+      if (readonly) readonly.textContent = el.value;
+    });
+    notify("发薪日期未确认，请重新载入核对：" + (error.message || "保存失败"), false);
   } finally {
+    pendingPaymentDate = null;
     paymentDateSaving = false;
     input.classList.remove("is-saving");
     setBusy(false);
+    setPaymentDatePrintLock(false);
   }
 }
 
@@ -1602,7 +1631,7 @@ const summaryParts = [];
           <a
             class="payslip-link"
             href="payslip.html?company=${encodeURIComponent(String(item["公司"] || ""))}&workerNo=${encodeURIComponent(String(item["工人编号"] || ""))}&month=${encodeURIComponent(normalizePayrollMonth(item["月份"]))}"
-            onclick="savePayrollSelection('${escapePayrollJsString(item["公司"] || "")}', '${escapePayrollJsString(item["工人编号"] || "")}')"
+            onclick="if (paymentDateSaving) { event.preventDefault(); return false; } savePayrollSelection('${escapePayrollJsString(item["公司"] || "")}', '${escapePayrollJsString(item["工人编号"] || "")}')"
           >打印工资单 / Print Payslip</a>
         </div>
       </div>
@@ -1625,6 +1654,10 @@ const summaryParts = [];
   `;
 
   list.innerHTML = recordsHtml + totalHtml;
+  if (pendingPaymentDate) {
+    refreshVisiblePaymentDates(pendingPaymentDate.month, pendingPaymentDate.date, false);
+    setPaymentDatePrintLock(true);
+  }
   applyPayrollMobileReadonlyMode();
 }
 
@@ -1653,6 +1686,7 @@ function resetPayrollEditMode() {
 }
 
 async function editPayrollRecord(company, workerNo, month) {
+  if (paymentDateSaving) { showStatus("status", "发薪日期同步中，请稍候", false); return; }
   if (isPayrollMobileReadonly()) {
     showPayrollDesktopOnlyMessage();
     return;
@@ -1726,6 +1760,7 @@ async function editPayrollRecord(company, workerNo, month) {
 }
 
 async function deletePayrollRecord(company, workerNo, month, workerName) {
+  if (paymentDateSaving) { showStatus("status", "发薪日期同步中，请稍候", false); return; }
   if (isPayrollMobileReadonly()) {
     showPayrollDesktopOnlyMessage();
     return;
