@@ -1585,3 +1585,6 @@ select[name="existingWorkerNo"] {
 
 /* V5.6 resignation workflow and Dashboard */
 .resign-panel{margin-top:12px;padding:14px;border:1px solid #efb3b3;border-radius:14px;background:#fff8f8}.resign-panel-title{font-weight:700;margin-bottom:8px}.resign-date-row{display:flex;gap:8px}.resign-date-row select{flex:1}.resign-date-row select:last-child{flex:1.3}.resign-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.resign-actions .btn{margin:0}.resigned-worker-item{cursor:default}.dashboard-resigned-list{margin-top:10px;border-top:1px solid #e0e8df}.dashboard-resigned-row{padding:10px 0;border-bottom:1px solid #e0e8df;display:flex;flex-direction:column;gap:3px}.dashboard-resigned-row span{color:#657267;font-size:.92em}@media(max-width:600px){.resign-actions{grid-template-columns:1fr}}
+
+.topbar .page-title{flex:1;min-width:0;overflow-wrap:anywhere}.page-version{margin-left:auto;flex:none;white-space:nowrap;font-size:12px;color:#71816c;font-weight:600}.ledger-debt strong{color:#b42318}
+@media print{.page-version{display:none}}

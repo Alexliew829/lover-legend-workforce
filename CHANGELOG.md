@@ -1,3 +1,7 @@
+## V5.8
+- Normalize history dates and initialize totals; preserve running debts.
+- Full-width worker/year controls, page version labels, versioned backup filename.
+
 # V5.7 Enterprise Stable
 
 - Added Worker Financial History annual/monthly ledger page.

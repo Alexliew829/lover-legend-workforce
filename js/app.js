@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 
-const HOME_SYSTEM_STATUS_CACHE_KEY = "ll-workforce-system-status-v570";
+const HOME_SYSTEM_STATUS_CACHE_KEY = "ll-workforce-system-status-v580";
 let homeSystemStatusData = null;
 
 function renderHomeSystemStatus(data) {
@@ -50,4 +50,11 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   btn.addEventListener("click", checkHomeSystemStatus);
   checkHomeSystemStatus();
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+ const version = "V" + window.LL_CONFIG.VERSION;
+ const bar = document.querySelector(".topbar");
+ if (bar) { const tag = document.createElement("span"); tag.className = "page-version"; tag.textContent = version; bar.appendChild(tag); }
+ const home = document.querySelector(".header .version"); if(home) home.textContent = version + " Enterprise Stable";
 });
