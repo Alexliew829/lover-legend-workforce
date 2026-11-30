@@ -1,4 +1,4 @@
-const CACHE_NAME = "ll-workforce-v580";
+const CACHE_NAME = "ll-workforce-v590";
 
 const APP_SHELL = [
   "./app/index.html",
@@ -11,29 +11,29 @@ const APP_SHELL = [
   "./app/worker-ledger.html",
   "./manifest.json",
 
-  "./css/style.css?v=5.8",
+  "./css/style.css?v=5.9",
 
-  "./js/config.js?v=5.8",
-  "./js/app.js?v=5.8",
-  "./js/api.js?v=5.8",
-  "./js/format.js?v=5.8",
-  "./js/dashboard.js?v=5.8",
-  "./js/worker.js?v=5.8",
-  "./js/advance.js?v=5.8",
-  "./js/payroll.js?v=5.8",
-  "./js/payslip.js?v=5.8",
-  "./js/worker-ledger.js?v=5.8",
+  "./js/config.js?v=5.9",
+  "./js/app.js?v=5.9",
+  "./js/api.js?v=5.9",
+  "./js/format.js?v=5.9",
+  "./js/dashboard.js?v=5.9",
+  "./js/worker.js?v=5.9",
+  "./js/advance.js?v=5.9",
+  "./js/payroll.js?v=5.9",
+  "./js/payslip.js?v=5.9",
+  "./js/worker-ledger.js?v=5.9",
 
   "./assets/lover-legend-green.png",
   "./assets/lover-legend-red.jpg",
-  "./assets/icons/apple-touch-icon.png?v=5.8",
-  "./assets/icons/favicon.ico?v=5.8",
-  "./assets/icons/icon-32.png?v=5.8",
-  "./assets/icons/icon-180.png?v=5.8",
-  "./assets/icons/icon-192.png?v=5.8",
-  "./assets/icons/icon-256.png?v=5.8",
-  "./assets/icons/icon-512.png?v=5.8",
-  "./assets/icons/maskable-icon-512.png?v=5.8"
+  "./assets/icons/apple-touch-icon.png?v=5.9",
+  "./assets/icons/favicon.ico?v=5.9",
+  "./assets/icons/icon-32.png?v=5.9",
+  "./assets/icons/icon-180.png?v=5.9",
+  "./assets/icons/icon-192.png?v=5.9",
+  "./assets/icons/icon-256.png?v=5.9",
+  "./assets/icons/icon-512.png?v=5.9",
+  "./assets/icons/maskable-icon-512.png?v=5.9"
 ];
 
 self.addEventListener("install", event => {
@@ -54,7 +54,7 @@ self.addEventListener("activate", event => {
       .then(keys =>
         Promise.all(
           keys
-            .filter(key => key !== CACHE_NAME)
+            .filter(key => key.startsWith("ll-workforce-v") && key !== CACHE_NAME)
             .map(key => caches.delete(key))
         )
       )
@@ -79,7 +79,7 @@ self.addEventListener("fetch", event => {
   }
 
   if (isStaticAsset(url)) {
-    event.respondWith(cacheFirstWithBackgroundRefresh(request));
+    event.respondWith(networkFirstResource(request));
     return;
   }
 
@@ -97,7 +97,7 @@ function isStaticAsset(url) {
 
 async function networkFirstNavigation(request) {
   try {
-    const response = await fetch(request);
+    const response = await fetch(request, {cache:"no-store"});
 
     if (response && response.ok) {
       const cache = await caches.open(CACHE_NAME);
@@ -109,11 +109,8 @@ async function networkFirstNavigation(request) {
     const cached = await caches.match(request);
     if (cached) return cached;
 
-    const home =
-      await caches.match("./app/index.html") ||
-      await caches.match("./app/dashboard.html");
 
-    if (home) return home;
+    // Never return a different page for a missing navigation.
 
     return offlineResponse();
   }
@@ -122,7 +119,7 @@ async function networkFirstNavigation(request) {
 async function cacheFirstWithBackgroundRefresh(request) {
   const cached = await caches.match(request);
 
-  const refreshPromise = fetch(request)
+  const refreshPromise = fetch(request, {cache:"no-store"})
     .then(async response => {
       if (response && response.ok) {
         const cache = await caches.open(CACHE_NAME);
@@ -145,7 +142,7 @@ async function cacheFirstWithBackgroundRefresh(request) {
 
 async function networkFirstResource(request) {
   try {
-    const response = await fetch(request);
+    const response = await fetch(request, {cache:"no-store"});
 
     if (response && response.ok) {
       const cache = await caches.open(CACHE_NAME);

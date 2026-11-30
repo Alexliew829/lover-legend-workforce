@@ -1588,3 +1588,5 @@ select[name="existingWorkerNo"] {
 
 .topbar .page-title{flex:1;min-width:0;overflow-wrap:anywhere}.page-version{margin-left:auto;flex:none;white-space:nowrap;font-size:12px;color:#71816c;font-weight:600}.ledger-debt strong{color:#b42318}
 @media print{.page-version{display:none}}
+
+.topbar .page-version{flex:0 0 auto;margin-left:auto;white-space:nowrap}.ledger-summary .ledger-debt strong{color:#b42318;font-weight:800}

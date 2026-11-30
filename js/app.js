@@ -1,11 +1,11 @@
 document.addEventListener("DOMContentLoaded", () => {
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("../service-worker.js").catch(() => {});
+    navigator.serviceWorker.register("../service-worker.js", {updateViaCache:"none"}).catch(() => {});
   }
 });
 
 
-const HOME_SYSTEM_STATUS_CACHE_KEY = "ll-workforce-system-status-v580";
+const HOME_SYSTEM_STATUS_CACHE_KEY = "ll-workforce-system-status-v590";
 let homeSystemStatusData = null;
 
 function renderHomeSystemStatus(data) {
@@ -53,8 +53,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 document.addEventListener("DOMContentLoaded", () => {
- const version = "V" + window.LL_CONFIG.VERSION;
- const bar = document.querySelector(".topbar");
- if (bar) { const tag = document.createElement("span"); tag.className = "page-version"; tag.textContent = version; bar.appendChild(tag); }
+ const version = "V" + (window.LL_CONFIG?.VERSION || "5.9");
+ document.querySelectorAll(".page-version").forEach(el => el.textContent = version);
  const home = document.querySelector(".header .version"); if(home) home.textContent = version + " Enterprise Stable";
 });

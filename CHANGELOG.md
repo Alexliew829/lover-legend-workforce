@@ -1,3 +1,6 @@
+## V5.9
+Version labels on all pages, versioned assets, network-first PWA resources, ledger controls and backup filename. Backup fixture tested.
+
 ## V5.8
 - Normalize history dates and initialize totals; preserve running debts.
 - Full-width worker/year controls, page version labels, versioned backup filename.
