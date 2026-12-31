@@ -93,11 +93,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("yearEndCloseBtn").addEventListener("click", handleYearEndClose);
 
+  document.getElementById("yearEndRecoveryBtn").addEventListener("click",handleYearEndRecovery);
+  refreshYearEndRecovery();
   resumeMaintenanceJob();
   window.addEventListener("beforeunload", event => {
     if (!maintenanceOperationActive) return;
     event.preventDefault();
-    event.returnValue = "Backup / Restore 仍在进行中。";
+    event.returnValue = "Backup / Restore / 年结仍在进行中。";
   });
   loadDashboard();
   loadDashboardSystemInfo();
@@ -152,7 +154,7 @@ async function loadDashboard() {
 
     writeDashboardBrowserCache(monthKey, summary);
     renderDashboard(summary);
-    showStatus("status", "Dashboard 已更新", true);
+    showStatus("status", summary.archived?"历史归档 · 只读":"Dashboard 已更新", true);
   } catch (error) {
     if (token !== dashboardRequestToken) return;
 
@@ -239,7 +241,7 @@ function getDashboardMonthKey() {
   return `${document.getElementById("dashboardMonth").value}-${document.getElementById("dashboardYear").value}`;
 }
 
-const DASHBOARD_BROWSER_CACHE_PREFIX = "ll-dashboard-v620-";
+const DASHBOARD_BROWSER_CACHE_PREFIX = "ll-dashboard-v630-";
 const DASHBOARD_BROWSER_CACHE_MAX_AGE = 12 * 60 * 60 * 1000;
 
 function readDashboardBrowserCache(monthKey) {
@@ -690,6 +692,7 @@ async function handleRestoreBackup(event) {
 
     if (typeof clearApiReadCache === "function") clearApiReadCache(["*"]);
     sessionStorage.clear();
+    Object.keys(localStorage).filter(k=>k.startsWith(DASHBOARD_BROWSER_CACHE_PREFIX)).forEach(k=>localStorage.removeItem(k));
 
     const verify = result.verification || {};
     const months = Array.isArray(verify.payrollMonths)
@@ -795,58 +798,77 @@ async function handleRestorePayrollPayslip(event) {
   }
 }
 
+let pendingYearEndPreview = null;
+function setYearEndBusy(busy) {
+  maintenanceOperationActive=busy;
+  document.querySelectorAll(".maintenance-actions button,#yearEndConfirmBtn,#yearEndCancelBtn").forEach(b=>b.disabled=busy);
+}
 async function handleYearEndClose() {
-  const year = Number(document.getElementById("dashboardYear").value);
-  const requiredText = `CLOSE ${year}`;
-
-  const confirmation = prompt(
-    `年底结转会清空 ${year} 年度的扣款、Payroll、Payslip、Dashboard 与 AuditLog。\\n` +
-    `工人资料会保留，未还欠款会结转到 ${year + 1}。\\n\\n` +
-    `请输入：${requiredText}`
-  );
-
-  if (confirmation === null) return;
-  if (String(confirmation).trim().toUpperCase() !== requiredText) {
-    showStatus("maintenanceStatus", "确认文字不正确，已经取消。", false);
-    return;
-  }
-
-  const button = document.getElementById("yearEndCloseBtn");
-
-  try {
-    button.disabled = true;
-    button.textContent = "正在执行年底结转...";
-
-    const result = await api("yearEndClose", {
-      year,
-      confirmation: requiredText
-    });
-
-    if (result.backup) downloadBackupJson(result.backup);
-
+  if(maintenanceOperationActive)return;
+  const year=Number(document.getElementById("dashboardYear").value);
+  const panel=document.getElementById("yearEndPreview");
+  pendingYearEndPreview=null;panel.hidden=true;
+  try{
+    setYearEndBusy(true);
+    showStatus("maintenanceStatus","正在预览年结，尚未修改任何资料…",true);
+    const p=await api("previewYearEndClose",{year});
+    pendingYearEndPreview=p;
+    const total=p.balances.reduce((s,b)=>s+b.advance+b.permit,0);
+    panel.innerHTML=`<h3>${p.year} 年结预览 / Year-End Preview</h3>
+      <p>归档指定年度；其他资料保留。下一年结转：<strong>${formatDashboardCurrency(total)}</strong>（${p.carriedDebtRecords} 笔）</p>
+      <ul>${p.counts.map(c=>`<li>${escapeDashboardHtml(c.sheet)}：归档 ${c.archive} 笔 · 保留 ${c.retain} 笔</li>`).join("")}</ul>
+      <div style="overflow-x:auto"><table style="width:100%;text-align:left"><thead><tr><th>工人</th><th>还欠支粮</th><th>还欠准证</th><th>合计</th></tr></thead><tbody>${p.balances.map(b=>`<tr><td>${escapeDashboardHtml(b.workerNo+" "+b.workerName)}</td><td>${formatDashboardCurrency(b.advance)}</td><td>${formatDashboardCurrency(b.permit)}</td><td>${formatDashboardCurrency(b.advance+b.permit)}</td></tr>`).join("")}</tbody></table></div>
+      ${p.warnings.length?`<div class="status warn">${p.warnings.map(escapeDashboardHtml).join("；")}<br>请修正后重新预览。</div>`:""}
+      <button id="yearEndDownloadBtn" class="btn secondary" type="button">下载结转前完整 Backup</button>
+      <label><input id="yearEndBackupChecked" type="checkbox" disabled> 已确认 Backup 文件下载，并核对上述账目</label>
+      <button id="yearEndConfirmBtn" class="btn danger" type="button" disabled>确认结转 ${p.year}</button>
+      <button id="yearEndCancelBtn" class="btn secondary" type="button">取消</button>`;
+    panel.hidden=false;
+    const check=document.getElementById("yearEndBackupChecked"), confirmBtn=document.getElementById("yearEndConfirmBtn");
+    document.getElementById("yearEndDownloadBtn").onclick=()=>{downloadBackupJson(p.backup);check.disabled=false;};
+    check.onchange=()=>{confirmBtn.disabled=!check.checked||p.warnings.length>0;};
+    confirmBtn.onclick=confirmYearEndClose;
+    document.getElementById("yearEndCancelBtn").onclick=()=>{pendingYearEndPreview=null;panel.hidden=true;};
+    showStatus("maintenanceStatus","预览完成，尚未修改 Google Sheet。",true);
+  }catch(e){showStatus("maintenanceStatus",e.message,false);await refreshYearEndRecovery();}
+  finally{setYearEndBusy(false);const b=document.getElementById("yearEndConfirmBtn");if(b)b.disabled=true;}
+}
+async function confirmYearEndClose(){
+  const p=pendingYearEndPreview;
+  if(!p||p.warnings.length||!document.getElementById("yearEndBackupChecked").checked||maintenanceOperationActive)return;
+  const required="CLOSE "+p.year;
+  if(String(prompt("确认已下载完整 Backup，并完成本年度工资？请输入："+required)||"").trim()!==required)return;
+  try{
+    setYearEndBusy(true);
+    showStatus("maintenanceStatus","正在执行年结及验证，请勿关闭页面…",true);
+    const result=await api("yearEndClose",{year:p.year,confirmation:required,token:p.token});
+    pendingYearEndPreview=null;document.getElementById("yearEndPreview").hidden=true;
     sessionStorage.clear();
-    document.getElementById("dashboardYear").value = String(result.newYear || year + 1);
-    document.getElementById("dashboardMonth").value = "01";
-
-    showStatus(
-      "maintenanceStatus",
-      `${year} 年底结转完成。完整资料已保存到历史归档并自动下载备份；已结转 ${Number(result.carriedDebtRecords) || 0} 笔未还欠款。`,
-      true
-    );
-
+    document.getElementById("dashboardYear").value=String(result.newYear);
+    document.getElementById("dashboardMonth").value="01";
+    showStatus("maintenanceStatus",`${p.year} 年结完成并验证，已结转 ${result.carriedDebtRecords} 笔未还欠款。历史资料仍可查询。`,true);
     await loadDashboard();
-  } catch (error) {
-    showStatus("maintenanceStatus", error.message, false);
-  } finally {
-    button.disabled = false;
-    button.textContent = "⚠ 年底结转 / Year-End Closing";
-  }
+  }catch(e){pendingYearEndPreview=null;document.getElementById("yearEndPreview").hidden=true;showStatus("maintenanceStatus",e.message,false);await refreshYearEndRecovery();}
+  finally{setYearEndBusy(false);}
+}
+async function refreshYearEndRecovery(){
+  try{
+    const s=await api("getYearEndCloseStatus",{});
+    document.getElementById("yearEndRecoveryBtn").hidden=!s.pending;
+    if(s.pending)showStatus("maintenanceStatus","检测到未完成的年结。请先恢复，再进行其他操作。",false);
+  }catch(_){}
+}
+async function handleYearEndRecovery(){
+  if(maintenanceOperationActive||prompt("恢复会撤销未完成的年结。请输入 RECOVER")!=="RECOVER")return;
+  try{setYearEndBusy(true);const r=await api("recoverPendingYearEndClose",{confirmation:"RECOVER"});showStatus("maintenanceStatus",r.recovered?"年结恢复并验证完成。":"没有待恢复的年结。",true);await loadDashboard();}
+  catch(e){showStatus("maintenanceStatus",e.message,false);}
+  finally{setYearEndBusy(false);await refreshYearEndRecovery();}
 }
 
 function downloadBackupJson(backup) {
   const now = new Date();
   const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {timeZone:"Asia/Kuala_Lumpur",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(now).map(p=>[p.type,p.value]));
-  const filename = `Lover Legend Workforce Backup_${parts.year}-${parts.month}-${parts.day}_V${window.LL_CONFIG?.VERSION || "6.2"}_${parts.hour}-${parts.minute}-${parts.second}.json`;
+  const filename = `Lover Legend Workforce Backup_${parts.year}-${parts.month}-${parts.day}_V${window.LL_CONFIG?.VERSION || "6.3"}_${parts.hour}-${parts.minute}-${parts.second}.json`;
 
   const blob = new Blob(
     [JSON.stringify(backup, null, 2)],
@@ -1012,7 +1034,7 @@ async function loadDashboardSystemInfo() {
   try {
     const data = await api("getSystemStatus", {}, { forceRefresh: true });
     const rows = [
-      ["版本", "V6.2 Enterprise Stable"],
+      ["版本", "V6.3 Enterprise Stable"],
       ["API 版本", String(data?.apiVersion || "未知")],
       ["Revision（上次 → 当前）", `${data?.previousRevision ?? "-"} → ${data?.revision ?? "-"}`],
       ["储存方式", "Google Sheet 自动同步"],
@@ -1024,6 +1046,6 @@ async function loadDashboardSystemInfo() {
     ];
     box.innerHTML = rows.map(([k,v]) => `<div class="system-info-row"><span>${k}</span><strong>${v}</strong></div>`).join("");
   } catch (_) {
-    box.innerHTML = `<div class="system-info-row"><span>版本</span><strong>V6.2 Enterprise Stable</strong></div><div class="system-info-row"><span>API 版本</span><strong>未确认</strong></div><div class="system-info-row"><span>Google Sheet</span><strong>连接异常</strong></div>`;
+    box.innerHTML = `<div class="system-info-row"><span>版本</span><strong>V6.3 Enterprise Stable</strong></div><div class="system-info-row"><span>API 版本</span><strong>未确认</strong></div><div class="system-info-row"><span>Google Sheet</span><strong>连接异常</strong></div>`;
   }
 }

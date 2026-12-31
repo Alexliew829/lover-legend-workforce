@@ -1,3 +1,9 @@
+## V6.3
+- Year-end closing: read-only preview, worker debt totals, mandatory pre-close backup confirmation, year-specific archival, stale-preview detection, duplicate-year protection, and verified recovery copies. Future advances remain intact; future Payroll or unresolved December records block closing.
+- Closed years: historical Payroll, Payslip reprint (read-only), Dashboard and worker ledger; archive and closing register included in backups. Prevent pre-close backups from overwriting post-close records.
+- Carry-forward entries cannot be overwritten by same-day regular advances; stale advance row identity and Payroll closing epoch checked on write.
+- Version 6.3.0 and refreshed cache namespaces. No automatic year-end close or schema reset.
+
 ## V6.2
 - Optimistic payment date display; batch save confirmation and rollback.
 

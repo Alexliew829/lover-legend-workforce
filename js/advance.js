@@ -1,6 +1,7 @@
 let workersCache = [];
 let advanceLedgerCache = [];
 let editingAdvanceRow = null;
+let editingAdvanceOriginal = null;
 let payrollRepaymentLoading = false;
 let payrollRepaymentReady = false;
 let payrollRepaymentReload = false;
@@ -379,6 +380,7 @@ function loadExistingAdvanceRecord() {
 
   const existing = advanceLedgerCache.find(item =>
     item["交易来源"] !== "Payroll" &&
+    !String(item["备注"]||"").includes("上年度欠款结转") &&
     String(item["工人编号"] || "") === String(form.workerNo.value) &&
     String(item["项目"] || item["类型"] || "") === String(form.type.value) &&
     formatAdvanceDate(item["扣款日期"] || item["日期"] || item["日期时间"]) === date
@@ -392,6 +394,7 @@ function loadExistingAdvanceRecord() {
   }
 
   editingAdvanceRow = Number(existing.row) || null;
+  editingAdvanceOriginal = advanceOriginalIdentity(existing);
   form.amount.value = formatMoneyInput(existing["金额"] || 0);
   form.remark.value = String(existing["备注"] || "");
   showStatus("status", `已载入 ${date} 的记录，可以直接修改`, true);
@@ -496,6 +499,7 @@ async function handleAdvanceSubmit(event) {
     let result = null;
     if (editingAdvanceRow) {
       item.row = editingAdvanceRow;
+      item.original = editingAdvanceOriginal;
       result = await api("updateAdvance", { item });
     } else {
       // 后端会在同工人 + 同日期 + 同项目时直接更新，避免第二次 API 请求。
@@ -885,7 +889,9 @@ async function handlePendingAbsenceDeleteClick(event) {
   button.textContent = "删除中...";
 
   try {
-    const result = await api("deletePendingAbsence", { row });
+    const original=advanceLedgerCache.find(i=>Number(i.row)===row&&i["交易来源"]!=="Payroll");
+    if(!original)throw new Error("记录已变动，请刷新");
+    const result = await api("deletePendingAbsence", { row, original:advanceOriginalIdentity(original) });
     const deletedRow = Number(result?.row || row);
 
     // Google Sheet 删除行后，后续 row 会前移；直接重新同步，避免前端 row 编号失真。
@@ -1221,4 +1227,8 @@ function escapeHtml(value) {
     ">": "&gt;",
     '"': "&quot;"
   }[char]));
+}
+
+function advanceOriginalIdentity(item){
+  return {workerNo:item["工人编号"],date:formatAdvanceDate(item["扣款日期"]||item["日期"]||item["日期时间"]),type:item["项目"]||item["类型"],amount:item["金额"],remark:item["备注"]||""};
 }

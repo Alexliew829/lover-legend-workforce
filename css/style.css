@@ -1602,3 +1602,8 @@ select[name="existingWorkerNo"] {
 .advance-history-total { border-top: 1px solid #d4e2cf; padding-top: 8px; font-weight: 900; }
 .advance-history-total.is-owing { color: #b00000; }
 .advance-history-total.is-cleared { color: #13752e; }
+
+/* V6.3 year-end and read-only history */
+#payrollForm > [hidden], #yearEndPreview[hidden], #yearEndRecoveryBtn[hidden] { display:none !important; }
+#yearEndPreview table th, #yearEndPreview table td { padding:8px 6px; border-bottom:1px solid #ddd; white-space:nowrap; }
+#yearEndPreview label { display:block; margin-top:12px; }

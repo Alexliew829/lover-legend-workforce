@@ -1,6 +1,9 @@
 let payrollWorkers = [];
 let payrollAdvances = [];
 let payrollRecords = [];
+let payrollArchive = null;
+let payrollCloseEpoch = "none";
+let payrollArchiveRequest=0;
 let paymentDateSaving = false;
 let pendingPaymentDate = null;
 let paymentDateRevision = 0;
@@ -229,6 +232,7 @@ async function loadPayrollPage() {
     applyPayrollBootstrapData(data);
     showStatus("status", "系统已就绪，可以计算 Payroll", true);
     await restorePayrollSelection();
+    await loadPayrollArchivePeriod();
     applyPayrollMobileReadonlyMode();
   } catch (error) {
     if (cached) {
@@ -263,6 +267,7 @@ function applyPayrollBootstrapData(data) {
   payrollWorkers = Array.isArray(data?.workers) ? data.workers : [];
   payrollAdvances = Array.isArray(data?.advances) ? data.advances : [];
   payrollRecords = Array.isArray(data?.payrolls) ? data.payrolls : [];
+  payrollCloseEpoch = data?.closeEpoch || "none";
 
   if (typeof setApiCachedData === "function") {
     setApiCachedData("getWorkers", {}, payrollWorkers);
@@ -377,8 +382,9 @@ async function handlePayrollPeriodChange() {
 
   // 无论有没有选工人，月份切换后都立即刷新 Payroll 列表。
   renderPayrollHistory();
+  await loadPayrollArchivePeriod();
 
-  if (!selectedPayrollWorker) return;
+  if (!selectedPayrollWorker || payrollArchive?.closed) return;
 
   renderSalarySection();
   renderAbsenceSection();
@@ -431,6 +437,7 @@ async function refreshPayrollSourceData() {
   const data = await api("getPayrollData");
   payrollAdvances = data?.advances || [];
   payrollRecords = preserveConfirmedPaymentDates(data?.payrolls || [], dateRevision);
+  payrollCloseEpoch=data?.closeEpoch||"none";
 }
 
 function resetPayrollEntryFields({ keepWorkerSelection = false } = {}) {
@@ -1181,6 +1188,7 @@ function getPayrollPaymentDate() {
 
 async function handlePayrollSubmit(event) {
   event.preventDefault();
+  if (payrollArchive?.closed && payrollArchive.year===Number(document.getElementById("payrollForm").payYear.value)) { showStatus("status","历史年度只读",false);return; }
   if (paymentDateSaving) { showStatus("status", "发薪日期同步中，请稍候", false); return; }
 
   if (isPayrollMobileReadonly()) {
@@ -1307,6 +1315,7 @@ async function handlePayrollSubmit(event) {
       originalCompany: editingPayrollOriginalKey?.company || "",
       originalWorkerNo: editingPayrollOriginalKey?.workerNo || "",
       originalMonth: editingPayrollOriginalKey?.month || "",
+      closeEpoch: payrollCloseEpoch,
       clientDevice: isPayrollMobileReadonly() ? "mobile" : "desktop"
     };
 
@@ -1545,13 +1554,17 @@ async function updatePayrollPaymentDate(company, workerNo, month, input) {
 
 function renderPayrollHistory() {
   const list = document.getElementById("payrollList");
-  if (!payrollRecords.length) {
+  const selectedYear=Number(document.getElementById("payrollForm").payYear.value);
+  const history=payrollArchive?.year===selectedYear?payrollArchive:null;
+  const archived=history?.closed;
+  const displayRecords=archived?history.payrolls:payrollRecords.concat(history?.payrolls||[]);
+  if (!displayRecords.length) {
     list.innerHTML = '<p class="muted">还没有 Payroll 记录。</p>';
     return;
   }
 
   const selectedMonth = normalizePayrollMonth(getSelectedPayrollMonthKey());
-  const sorted = [...payrollRecords].sort(comparePayrollRecords);
+  const sorted = [...displayRecords].sort(comparePayrollRecords);
   const currentMonthRecords = sorted.filter(item =>
     normalizePayrollMonth(item["月份"]) === selectedMonth
   );
@@ -1601,6 +1614,7 @@ const summaryParts = [];
       <div class="payroll-total-deduction-line"><span>本月扣款：</span><strong>${formatPayrollCurrency(totalDeduction)}</strong></div>
       <div class="payroll-debt-balance-line"><span>累计欠款：</span><strong>${formatPayrollCurrency(debtBalance)}</strong></div>
       <div class="payroll-net-line"><span>实发：</span><strong>${formatPayrollCurrency(item["实发薪水"])}</strong></div>
+        ${item._archived ? `<div class="payroll-payment-row"><label>发薪日期 / Payment Date</label><strong>${escapePayrollHtml(item["发薪日期"]||"-")}</strong></div><div class="payroll-record-actions"><a class="payslip-link" href="payslip.html?archive=1&company=${encodeURIComponent(String(item["公司"]||""))}&workerNo=${encodeURIComponent(String(item["工人编号"]||""))}&month=${encodeURIComponent(normalizePayrollMonth(item["月份"]))}" onclick="savePayrollSelection('${escapePayrollJsString(item["公司"]||"")}','${escapePayrollJsString(item["工人编号"]||"")}')">历史工资单 / Payslip</a></div>` : `
         <div class="payroll-payment-row">
           <label>发薪日期 / Payment Date</label>
           <input
@@ -1633,7 +1647,7 @@ const summaryParts = [];
             href="payslip.html?company=${encodeURIComponent(String(item["公司"] || ""))}&workerNo=${encodeURIComponent(String(item["工人编号"] || ""))}&month=${encodeURIComponent(normalizePayrollMonth(item["月份"]))}"
             onclick="if (paymentDateSaving) { event.preventDefault(); return false; } savePayrollSelection('${escapePayrollJsString(item["公司"] || "")}', '${escapePayrollJsString(item["工人编号"] || "")}')"
           >打印工资单 / Print Payslip</a>
-        </div>
+        </div>`}
       </div>
     `;
   }).join("");
@@ -1653,7 +1667,7 @@ const summaryParts = [];
     </div>
   `;
 
-  list.innerHTML = recordsHtml + totalHtml;
+  list.innerHTML = (archived ? '<div class="status ok">历史归档 · 只读 / Archived</div>' : "") + recordsHtml + totalHtml;
   if (pendingPaymentDate) {
     refreshVisiblePaymentDates(pendingPaymentDate.month, pendingPaymentDate.date, false);
     setPaymentDatePrintLock(true);
@@ -1937,3 +1951,20 @@ function escapePayrollHtml(value) {
 }
 
 
+
+async function loadPayrollArchivePeriod(){
+  const form=document.getElementById("payrollForm"),year=Number(form.payYear.value),seq=++payrollArchiveRequest;
+  if(!year)return;
+  try{
+    const data=await api("getPayrollHistory",{year});
+    if(seq!==payrollArchiveRequest||year!==Number(form.payYear.value))return;
+    payrollArchive=data;
+    renderPayrollHistory();
+    const closed=!!data.closed;
+    Array.from(form.children).slice(2).forEach(el=>el.hidden=closed);
+    if(!closed){applyPayrollMobileReadonlyMode();}
+    else{selectedPayrollWorker=null;editingPayrollOriginalKey=null;form.workerNo.value="";setPayrollIdentityLocked(false);showStatus("status",year+" 年已归档 · 只读，可查看和打印历史工资单",true);}
+  }catch(e){
+    if(seq===payrollArchiveRequest)showStatus("status","历史记录读取失败："+e.message,false);
+  }
+}

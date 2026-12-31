@@ -1,6 +1,6 @@
 const API_READ_CACHE_MS = 30000;
 const API_STALE_CACHE_MS = 24 * 60 * 60 * 1000;
-const API_CACHE_PREFIX = "ll-api-cache-v620:";
+const API_CACHE_PREFIX = "ll-api-cache-v630:";
 const API_PREVIOUS_CACHE_PREFIXES = ["ll-api-cache-v580:", "ll-api-cache-v570:", "ll-api-cache-v560:", "ll-api-cache-v540:", "ll-api-cache-v530:", "ll-api-cache-v520:", "ll-api-cache-v510:", "ll-api-cache-v490:", "ll-api-cache-v470:", "ll-api-cache-v460:"];
 
 const apiReadCache = new Map();
@@ -90,7 +90,7 @@ async function refreshReadWithRetry_(action, payload = {}, retryDelayMs = 1200) 
   }
 }
 
-migratePreviousApiCaches_();
+// V6.3 intentionally starts with fresh data caches.
 
 const API_READ_ACTIONS = new Set([
   "getWorkers",
@@ -102,7 +102,6 @@ const API_READ_ACTIONS = new Set([
   "getPayrollBootstrap",
   "getPayrollData",
   "getSystemStatus",
-  "createYearlyBackup",
   "getMaintenanceJob",
   "translatePayrollRemarks"
 ]);
@@ -121,7 +120,8 @@ const API_WRITE_ACTIONS = new Set([
   "clearCache",
   "restoreYearlyBackup",
   "restorePayrollPayslipBackup",
-  "yearEndClose"
+  "yearEndClose",
+  "recoverPendingYearEndClose"
 ]);
 
 const API_INVALIDATION_MAP = {
@@ -195,6 +195,7 @@ const API_INVALIDATION_MAP = {
   restoreYearlyBackup: ["*"],
   restorePayrollPayslipBackup: ["*"],
   yearEndClose: ["*"],
+  recoverPendingYearEndClose: ["*"],
   clearCache: ["*"]
 };
 

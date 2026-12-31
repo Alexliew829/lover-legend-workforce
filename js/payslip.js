@@ -66,13 +66,18 @@ async function loadPayslipPage() {
       throw new Error("工资单资料不完整。 / Payslip information is incomplete.");
     }
 
-    const [payrolls, advances] = await loadPayslipDataWithRetry();
-    const record = payrolls.find(item =>
+    let [payrolls, advances] = params.get("archive")==="1"?[[],[]]:await loadPayslipDataWithRetry();
+    let record = payrolls.find(item =>
       String(item["公司"] || "") === company &&
       String(item["工人编号"] || "") === workerNo &&
       normalizePayslipMonth(item["月份"]) === month
     );
 
+    if (!record) {
+      const history=await api("getPayrollHistory",{year:Number(month.slice(-4))});
+      record=history.payrolls.find(item=>String(item["公司"]||"")===company&&String(item["工人编号"]||"")===workerNo&&normalizePayslipMonth(item["月份"])===month);
+      if(record)advances=history.advances;
+    }
     if (!record) {
       throw new Error("找不到 Payroll 记录。 / Payroll record was not found.");
     }
@@ -80,8 +85,8 @@ async function loadPayslipPage() {
     await ensurePayslipMalayRemarks(record);
     renderPayslipCopies(record, advances);
     setPdfFileName(record);
-    payslipPrintContext = { company, workerNo, month };
-    status.textContent = isPayslipMobileViewOnly()
+    payslipPrintContext = { company, workerNo, month, archived:!!record._archived };
+    status.textContent = record._archived ? "历史工资单 · 只读，重印不会修改历史状态。" : isPayslipMobileViewOnly()
       ? "工资单已载入。手机只可查看，打印请到电脑处理。"
       : "工资单已准备，可以打印。 / Payslip is ready to print.";
     status.className = "status ok no-print";
@@ -106,6 +111,7 @@ window.addEventListener("afterprint", async () => {
   if (isPayslipMobileViewOnly()) return;
   if (!payslipPrintRequested || !payslipPrintContext) return;
   payslipPrintRequested = false;
+  if(payslipPrintContext.archived)return;
 
   const status = document.getElementById("payslipStatus");
   const currentMonth = normalizePayslipMonth(payslipPrintContext.month);
@@ -227,7 +233,7 @@ async function loadPayslipDataWithRetry() {
   let lastError = null;
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
-      const options = attempt === 0 ? {} : { forceRefresh: true };
+      const options = { forceRefresh: true };
       const [payrolls, advances] = await Promise.all([
         api("getPayrolls", {}, options),
         api("getAdvances", {}, options)
